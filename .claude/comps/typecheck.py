@@ -371,6 +371,7 @@ def cmd_library(a):
 def cmd_verify(a):
     m = load_master(); n = 0
     want = {norm(x) for x in a.plan or []}
+    missing = set(want)
     for c in m['communities']:
         if c['status'] != 'active' or key(c['community'], c['builder']) != key(a.community, a.builder):
             continue
@@ -382,11 +383,11 @@ def cmd_verify(a):
                 p['homeType'] = a.type
                 print(f'  {c["community"]} ({c["builder"]}) {p["plan"]}: corrected {old} -> {a.type}')
             p['typeCheck'], p['typeNote'] = 'verified', a.note
-            n += 1; want.discard(norm(p['plan']))
+            n += 1; missing.discard(norm(p['plan']))
     if not n:
         sys.exit('No matching active plans.')
-    if want:
-        sys.exit('Plans not found: ' + ', '.join(sorted(want)))
+    if missing:
+        sys.exit('Plans not found: ' + ', '.join(sorted(missing)))
     print(f'Marked {n} plans verified.')
     if a.dry_run:
         print('DRY RUN: nothing written.'); return
