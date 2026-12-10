@@ -104,6 +104,12 @@ def read_clues(path):
             bad.append(f'row {i}: Points To must be Single-family or Townhome')
         if not r['Detail']:
             bad.append(f'row {i}: Detail must quote or describe what was seen')
+        # the repo is public: a Source is the builder's web address, never a path on this computer
+        # ("local-image:<name>" marks an image clue from before Dec 10, 2026 whose local path was removed)
+        if r['Source'] and not re.match(r'https?://|local-image:[^/\\]*$', r['Source']):
+            bad.append(f'row {i}: Source must be the builder page or image URL (http/https), not a local path: {r["Source"][:60]}')
+        if re.search(r'(?i)file:|/Users/|/private/|/tmp/|scratchpad', r['Source'] + ' ' + r['Detail']):
+            bad.append(f'row {i}: contains a local file path; use the builder\'s image URL instead')
         out[(key(r['Community'], r['Builder']), norm(r['Plan Name']))].append(r)
     if bad:
         sys.exit('Problems in the clues file:\n  ' + '\n  '.join(bad))

@@ -18,7 +18,7 @@ Rules:
   lastChecked date.
 - Nothing is marked inactive unless it is named with --mark-inactive (after checking the
   builder's site). The record stays in the file, hidden on the website.
-- Coverage: a sweep records the town as fully swept (both home types). A ZIP sweep records
+- Coverage: a sweep records the town as researched (both home types; shown as "researched <date>"). A ZIP sweep records
   the area as "<label> (<ZIP>)", for example "Southeast Raleigh (27610)", and every community
   in its CSV must have that ZIP in its address. /comps records each town it touched as partial
   coverage for that home type, unless that town was already swept.

@@ -44,10 +44,13 @@ each community's last-checked date**. They are base plan prices, not quick
 move-in homes, and they were not estimated or filled in. Builders change prices
 often, so check the builder's site (linked from each plan) before relying on a
 number. The site shows when the data was last updated and which towns are
-covered: a **full sweep** covers every active community in a town (single-family
-and townhome); **partial** coverage means only some communities were researched.
-**Checked, none found** means an area was swept and no community qualified (for
-example, only condos, 55+ or active-adult, coming-soon or unpriced communities).
+covered. **Researched** (with the date) means the area's communities of both home
+types were looked for on builder sites and cross-checked against an aggregator's
+listing; it is not a promise that nothing was missed, so check the builder sites
+for anything new. **Partly researched** means only some communities, or only one
+home type, were researched. **Researched, none found** means an area was
+researched and no community qualified (for example, only condos, 55+ or
+active-adult, coming-soon or unpriced communities).
 Every plan's home type is checked against clues on the builder's own pages:
 wording (townhome, attached, end unit…), the builder's own home type data, plan
 width, whether the community sells only one home type, and, when those aren't

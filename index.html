@@ -875,8 +875,9 @@ function renderSample(){
   $('sampleNote').innerHTML=S.subj.some(r=>/^sample plan/i.test(r.plan||''))||/^sample subject/i.test(S.subjInfo.community||'')?'<span class="tag">Sample</span>The subject plans are placeholders. Replace them under Subject product.':'';
   if(!MASTER){$('dataMsg').innerHTML='<span class="err">The master comp data (master/comps.js) could not be loaded.</span> Communities you add or upload still work.';return}
   const grp=new Map();
-  for(const c of MASTER.coverage||[]){const ht=(c.homeTypes||[]).length>=2?'':', '+(c.homeTypes||[]).map(t=>t.toLowerCase()).join(', ')+' only';
-    const k=c.noneFound?`checked, none found, ${fmtDate(c.date)}`:`${c.full?'full sweep':'partial'}${ht}, ${fmtDate(c.date)}`;if(!grp.has(k))grp.set(k,[]);grp.get(k).push(c.town)}
+  for(const c of MASTER.coverage||[]){const ht=(c.homeTypes||[]).length>=2?'':' ('+(c.homeTypes||[]).map(t=>t.toLowerCase()).join(', ')+' only)';
+    /* "researched" with the date, never "full sweep": an area's research can miss a community, so no label claims completeness */
+    const k=c.noneFound?`researched ${fmtDate(c.date)}, none found`:`${c.full?'researched':'partly researched'}${ht} ${fmtDate(c.date)}`;if(!grp.has(k))grp.set(k,[]);grp.get(k).push(c.town)}
   $('asOf').textContent=fmtDate(MASTER.updated);
   $('dataMsg').textContent=`Comp data updated ${fmtDate(MASTER.updated)} · Coverage: ${grp.size?[...grp].map(([k,t])=>`${t.join(', ')} (${k})`).join('; '):'none yet'}`;
 }
