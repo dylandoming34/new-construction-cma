@@ -1,9 +1,9 @@
 ---
-description: Research new construction comps within 5 miles of a subject address and load them into the CMA app
+description: Research new construction comps within 5 miles of a subject address and merge them into the master comp dataset
 argument-hint: "<subject address>" [single-family|townhome]
 ---
 
-# /comps: new construction comp research
+# /comps: comp research around one address
 
 Arguments: `$ARGUMENTS`
 
@@ -11,10 +11,14 @@ Arguments: `$ARGUMENTS`
 - **Home type:** `townhome` if the arguments say townhome, town, TH or attached. Otherwise `single-family` (the default).
 - If no subject address was given, ask for one and stop.
 
+## Privacy: the subject address stays private
+
+The repo is public. **Never write the subject address or its coordinates** into the master file, the CSV, a file name, a commit message or any other project file. Use only the subject's **town**, for example "Knightdale".
+
 ## Rules (no exceptions)
 
 1. **Builder websites only.** Do not use Zillow, Realtor.com, Redfin, NewHomeSource, MLS, aggregators or realtor blogs as a price source. Web search may be used only to *find* communities; every number must come from the builder's own site.
-2. **Only prices actually shown on the builder's site.** Never estimate, average, round, interpolate or fill in a missing price. If a plan has no visible base price ("Coming soon", "Call for pricing", price hidden behind a form or loaded by a script you can't read), leave that plan out.
+2. **Only prices actually shown on the builder's site.** Never estimate, average, round, interpolate or fill in a missing price. If a plan has no visible base price ("Coming soon", "Call for pricing", price behind a form, or loaded by a script you can't read), leave that plan out.
 3. **Base plan prices, not individual homes.** Use the plan's "starting at" / "base price". Do not use quick move-in or spec home prices.
 4. **Only active communities of the requested home type.** Skip communities (or collections inside a community) that are:
    - sold out
@@ -30,20 +34,22 @@ Arguments: `$ARGUMENTS`
 
 1. **Locate the subject:**
    `python3 .claude/comps/geo.py locate "<subject address>"`
-   Note the lat/lon. If it doesn't match, ask the user for a better address or a "lat, lon" pair.
+   Note the lat/lon and the subject's town. If it doesn't match, ask the user for a better address or a "lat, lon" pair.
 
-2. **Find candidate communities.** Search for communities of the home type around the subject's town and neighboring towns (about a 7-mile search net, then measure). Check every major builder active in that market, for example:
+2. **Start from the master.** Communities already in `master/comps.js` within 5 mi must be rechecked. Find them by running `geo.py locate` with the subject and each master community's `lat,lon`.
+
+3. **Find other candidate communities.** Search for communities of the home type around the subject's town and neighboring towns (about a 7-mile search net, then measure). Check every major builder active in that market, for example:
    - Lennar, Pulte, D.R. Horton, Taylor Morrison, Toll Brothers
    - Ryan Homes, KB Home, Meritage, Mattamy, Dream Finders, Davidson
    - Caruso, Garman, Brookfield, Drees, Eastwood, Stanley Martin
    - Ashton Woods, Smith Douglas, Century, M/I, Tri Pointe, Mungo, HHHunt
    - local and custom builders
 
-3. **Measure distance** for each candidate's sales center address, or the builder's map coordinates:
+4. **Measure distance** for each candidate's sales center address, or the builder's map coordinates:
    `python3 .claude/comps/geo.py locate "<subject>" "<community address>" "<lat,lon>" ...`
    Drop anything over 5 mi. Keep the community's lat/lon for the CSV.
 
-4. **Collect plans from the builder site.** For each plan record:
+5. **Collect plans from the builder site.** For each plan record:
    - community
    - builder
    - home type (`Single-family` or `Townhome`)
@@ -51,36 +57,46 @@ Arguments: `$ARGUMENTS`
    - plan name
    - base price
    - square footage (minimum or base sq ft if a range is shown, and note that in the summary)
-   - sales center address
+   - sales center address, ending in "City, ST 12345"
    - source URL (the plan page if it has one, otherwise the community page)
    - latitude and longitude
 
-   Name communities that share a name by builder, for example "Allen Park (Garman)".
+   Use the **same community and builder names as the master** for communities already there, so they match. Name new communities that share a name by builder, for example "Allen Park (Garman)".
 
-5. **Write the CSV** to `data/comps-<city>-<home-type>-<YYYY-MM-DD>.csv` using today's date. Never overwrite an existing file; add `-2` and so on. The header must be exactly:
+6. **Write the CSV** to `data/comps-<subject town>-<home-type>-<YYYY-MM-DD>.csv` (lowercase with dashes). Never overwrite an existing file; add `-2` and so on. The header must be exactly:
    `Community,Builder,Home Type,Product Line,Plan Name,Base Price,Square Footage,Address,Source,Latitude,Longitude`
    - Prices and sq ft are whole numbers with no `$` or commas.
    - Quote fields that contain commas.
    - One row per plan.
 
-6. **Validate:**
+7. **Check the radius:**
    `python3 .claude/comps/geo.py check data/<file>.csv <subject lat> <subject lon>`
-   Fix every problem it reports before going on.
+   Fix every problem it reports.
 
-7. **Load into the app** (this replaces the current comps and keeps the user's subject plans):
+8. **Merge into the master** (it adds new communities and updates matched ones; it never deletes anything):
+   - Dry run first: `python3 .claude/comps/merge.py data/<file>.csv --kind comps --home-type <Single-family|Townhome> --dry-run`
+   - Fix any problems, then run it again without `--dry-run`. Keep its output for the summary.
+   - A master community within 5 mi that turns out to be sold out or gone is **not** marked inactive by /comps. List it in the summary and suggest a `/sweep` of its town.
+
+9. **Commit, don't push:**
+   - Check `git config user.email` is `dylandoming34+github@gmail.com`. If it isn't, stop and ask.
+   - `git add master/comps.js data/<file>.csv`
+   - `git commit -m "Comps: <Subject town> area"`, with the attribution trailer the session's git instructions require.
+   - Commit only those two files. Never push. The user checks it first.
+
+10. **Show it:**
    - If nothing is serving the project on port 8000, start `python3 -m http.server 8000 --bind 127.0.0.1` from the project folder in the background.
-   - Open Safari:
-     `open -a Safari "http://localhost:8000/?load=data/<file>.csv&site=<URL-encoded subject address>&lat=<lat>&lon=<lon>&ht=<Single-family|Townhome>"`
-   - The page asks the user to confirm before it replaces anything. Tell the user to click OK.
+   - Run `open -a Safari "http://localhost:8000/"`.
+   - Tell the user to enter the subject address there. The site filters the master data by distance and home type itself.
 
-8. **Do not touch the default data** that new visitors see: the `DEFAULT` list, `SITE` and sample subject plans in `index.html`, and `data/knightdale-comps-5mi-2026-12-09.csv`. Do not commit or push unless the user asks.
+11. **Do not change** `index.html`, the default site (downtown Knightdale) or the sample subject plans.
 
 ## Final summary
 
 Finish with:
 
-- **Communities found:** count, then a table of community, builder, distance (mi), number of plans and price range.
-- **Plans found:** total count.
+- **Communities found:** count, then a table of community, builder, distance (mi), number of plans, price range and whether it was added, updated or unchanged in the master.
+- **Plans:** total found, and plans added, removed or changed in price or sq ft, from the merge output.
 - **Sites I couldn't read:** each builder or community skipped, with the reason (blocked, no prices, coming soon, sold out, wrong home type, 55+, over 5 mi, page gone).
 - **Uncertain:** anything a reader should double-check. For example:
   - rounded prices on plan cards
@@ -88,4 +104,5 @@ Finish with:
   - a sales address missing, so coordinates were used
   - a price that changed during research
   - two pages on the same builder site disagreeing
-- **The CSV path**, and a reminder to click OK in Safari to load it.
+  - master communities that may be sold out (suggest /sweep)
+- The commit ID and the reminder that it has not been pushed.
