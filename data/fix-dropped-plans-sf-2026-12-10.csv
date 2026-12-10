@@ -1,0 +1,89 @@
+Community,Builder,Home Type,Product Line,Plan Name,Base Price,Square Footage,Address,Source,Latitude,Longitude,Type Check,Type Note
+Stella View,Lennar,Single-family,Summit,Landrum III,459990,2619,"1101 Cosmic Drive, Durham, NC 27703",https://www.lennar.com/new-homes/north-carolina/raleigh/durham/stella-view/summit-collection/landrum-iii,35.96396,-78.81216,auto,"Single-family: builder plan library: matches the auto-verified Landrum III at Annandale (Lennar, Summit, 2,619 sf), a single-family; structured data: Lennar's home type label on the Landrum III plan card: ""Single Family""."
+Stella View,Lennar,Single-family,Summit,Tryon III,489990,3037,"1101 Cosmic Drive, Durham, NC 27703",https://www.lennar.com/new-homes/north-carolina/raleigh/durham/stella-view/summit-collection/tryon-iii,35.96396,-78.81216,auto,"Single-family: builder plan library: matches the auto-verified Tryon III at Triple Crown (Lennar, Summit, 3,037 sf), a single-family; structured data: Lennar's home type label on the Tryon III plan card: ""Single Family""."
+Stella View,Lennar,Single-family,Summit,Mayflower III,449990,2472,"1101 Cosmic Drive, Durham, NC 27703",https://www.lennar.com/new-homes/north-carolina/raleigh/durham/stella-view/summit-collection/mayflower-iii,35.96396,-78.81216,auto,"Single-family: builder plan library: matches the auto-verified Mayflower III at Triple Crown (Lennar, Summit, 2,472 sf), a single-family; structured data: Lennar's home type label on the Mayflower III plan card: ""Single Family""."
+Triple Crown,Lennar,Single-family,Hanover,Davidson,409990,2134,"2001 English Saddle Lane, Durham, NC 27703",https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/hanover-collection/davidson,35.97719,-78.77592,auto,"Single-family: builder plan library: matches the auto-verified Davidson at Wesley Downs (Lennar, Hanover, 2,132 sf), a single-family; structured data: Lennar's home type label on the Davidson plan card: ""Single Family""."
+Triple Crown,Lennar,Single-family,Summit,Landrum III,464990,2619,"2001 English Saddle Lane, Durham, NC 27703",https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/summit-collection/landrum-iii,35.97719,-78.77592,auto,"Single-family: builder plan library: matches the auto-verified Landrum III at Stella View (Lennar, Summit, 2,619 sf), a single-family; structured data: Lennar's home type label on the Landrum III plan card: ""Single Family""."
+Triple Crown,Lennar,Single-family,Hanover,Oakley II,395990,1995,"2001 English Saddle Lane, Durham, NC 27703",https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/hanover-collection/oakley-ii,35.97719,-78.77592,auto,"Single-family: structured data: Lennar's home type label on the Oakley II plan card: ""Single Family""; elevation image: Elevation image shows a standalone house."
+Triple Crown,Lennar,Single-family,Hanover,Chadwick,392990,1924,"2001 English Saddle Lane, Durham, NC 27703",https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/hanover-collection/chadwick,35.97719,-78.77592,auto,"Single-family: builder plan library: matches the auto-verified Chadwick at Wesley Downs (Lennar, Hanover, 1,924 sf), a single-family; structured data: Lennar's home type label on the Chadwick plan card: ""Single Family""."
+Triple Crown,Lennar,Single-family,Hanover,Spencer,419990,2375,"2001 English Saddle Lane, Durham, NC 27703",https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/hanover-collection/spencer,35.97719,-78.77592,auto,"Single-family: builder plan library: matches the auto-verified Spencer at Wesley Downs (Lennar, Hanover, 2,375 sf), a single-family; structured data: Lennar's home type label on the Spencer plan card: ""Single Family""."
+Triple Crown,Lennar,Single-family,Summit,Clayton III,444990,2349,"2001 English Saddle Lane, Durham, NC 27703",https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/summit-collection/clayton-iii,35.97719,-78.77592,auto,"Single-family: structured data: Lennar's home type label on the Clayton III plan card: ""Single Family""; elevation image: Elevation image shows a standalone house."
+Triple Crown,Lennar,Single-family,Summit,Mayflower III,457990,2472,"2001 English Saddle Lane, Durham, NC 27703",https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/summit-collection/mayflower-iii,35.97719,-78.77592,auto,"Single-family: builder plan library: matches the auto-verified Mayflower III at Stella View (Lennar, Summit, 2,472 sf), a single-family; structured data: Lennar's home type label on the Mayflower III plan card: ""Single Family""."
+Triple Crown,Lennar,Single-family,Summit,Tryon III,497990,3037,"2001 English Saddle Lane, Durham, NC 27703",https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/summit-collection/tryon-iii,35.97719,-78.77592,auto,"Single-family: builder plan library: matches the auto-verified Tryon III at Stella View (Lennar, Summit, 3,037 sf), a single-family; structured data: Lennar's home type label on the Tryon III plan card: ""Single Family""."
+Bloom,Mattamy Homes,Single-family,,Glades,364900,2007,"72 Scarlet Sage Drive, Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/bloom/glades,35.5252,-78.823648,auto,"Single-family: builder plan library: matches the auto-verified Glades at Clarabella (Mattamy Homes, 2,007 sf), a single-family; structured data: Mattamy floorplan card: ""Glades … Single Family … Starting From""."
+Bloom,Mattamy Homes,Single-family,,Clearwater,387900,2339,"72 Scarlet Sage Drive, Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/bloom/clearwater,35.5252,-78.823648,auto,"Single-family: builder plan library: matches the auto-verified Clearwater at Providence Creek (Mattamy Homes, 2,339 sf), a single-family; structured data: Mattamy floorplan card: ""Clearwater … Single Family … Starting From""."
+Bloom,Mattamy Homes,Single-family,,Shenandoah,398900,2567,"72 Scarlet Sage Drive, Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/bloom/shenandoah,35.5252,-78.823648,auto,"Single-family: builder plan library: matches the auto-verified Shenandoah at Clarabella (Mattamy Homes, 2,567 sf), a single-family; structured data: Mattamy floorplan card: ""Shenandoah … Single Family … Starting From""."
+Bloom,Mattamy Homes,Single-family,,Eldorado,410900,2768,"72 Scarlet Sage Drive, Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/bloom/eldorado,35.5252,-78.823648,review,"Only one clue (structured data: Mattamy floorplan card: ""Eldorado … Single Family … Starting From""), pointing to single-family. Recorded as single-family."
+Bloom,Mattamy Homes,Single-family,,Appalachian,420900,2795,"72 Scarlet Sage Drive, Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/bloom/appalachian,35.5252,-78.823648,auto,"Single-family: structured data: Mattamy floorplan card: ""Appalachian … Single Family … Starting From""; elevation image: Elevation image shows a standalone house."
+Bloom,Mattamy Homes,Single-family,,Sequoia,425900,2810,"72 Scarlet Sage Drive, Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/bloom/sequoia,35.5252,-78.823648,auto,"Single-family: builder plan library: matches the auto-verified Sequoia at Magnolia Park (Mattamy Homes, 2,810 sf), a single-family; structured data: Mattamy floorplan card: ""Sequoia … Single Family … Starting From""."
+Bloom,Mattamy Homes,Single-family,,Voyageur,445900,3185,"72 Scarlet Sage Drive, Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/bloom/voyageur,35.5252,-78.823648,auto,"Single-family: builder plan library: matches the auto-verified Voyageur at Grove at Gin Branch (Mattamy Homes, 3,185 sf), a single-family; structured data: Mattamy floorplan card: ""Voyageur … Single Family … Starting From""."
+Bloom,Mattamy Homes,Single-family,,Lassen,465900,3419,"72 Scarlet Sage Drive, Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/bloom/lassen,35.5252,-78.823648,auto,"Single-family: builder plan library: matches the auto-verified Lassen at Magnolia Park (Mattamy Homes, 3,419 sf), a single-family; structured data: Mattamy floorplan card: ""Lassen … Single Family … Starting From""."
+Clarabella,Mattamy Homes,Single-family,,Glades,369900,2007,"55 Clarabella Drive, Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/clarabella-d40/glades,35.558682,-78.866801,auto,"Single-family: builder plan library: matches the auto-verified Glades at Bloom (Mattamy Homes, 2,007 sf), a single-family; structured data: Mattamy floorplan card: ""Glades … Single Family … Starting From""; one-type community: Community page: ""ormation Contact Us Get Information Final Opportunities Clarabella Secluded enclave of 42 single-family homes offers small-town charm and big-city conveniences Get Information New Home Gallery 55 Clarabe""."
+Clarabella,Mattamy Homes,Single-family,,Shenandoah,401900,2567,"55 Clarabella Drive, Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/clarabella-d40/shenandoah,35.558682,-78.866801,auto,"Single-family: builder plan library: matches the auto-verified Shenandoah at Bloom (Mattamy Homes, 2,567 sf), a single-family; structured data: Mattamy floorplan card: ""Shenandoah … Single Family … Starting From""; one-type community: Community page: ""ormation Contact Us Get Information Final Opportunities Clarabella Secluded enclave of 42 single-family homes offers small-town charm and big-city conveniences Get Information New Home Gallery 55 Clarabe""."
+Clarabella,Mattamy Homes,Single-family,,Sequoia,421900,2810,"55 Clarabella Drive, Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/clarabella-d40/sequoia,35.558682,-78.866801,auto,"Single-family: builder plan library: matches the auto-verified Sequoia at Magnolia Park (Mattamy Homes, 2,810 sf), a single-family; structured data: Mattamy floorplan card: ""Sequoia … Single Family … Starting From""; one-type community: Community page: ""ormation Contact Us Get Information Final Opportunities Clarabella Secluded enclave of 42 single-family homes offers small-town charm and big-city conveniences Get Information New Home Gallery 55 Clarabe""."
+Clarabella,Mattamy Homes,Single-family,,Teton,430900,2949,"55 Clarabella Drive, Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/clarabella-d40/teton,35.558682,-78.866801,auto,"Single-family: builder plan library: matches the auto-verified Teton at Grove at Gin Branch (Mattamy Homes, 2,949 sf), a single-family; structured data: Mattamy floorplan card: ""Teton … Single Family … Starting From""; one-type community: Community page: ""ormation Contact Us Get Information Final Opportunities Clarabella Secluded enclave of 42 single-family homes offers small-town charm and big-city conveniences Get Information New Home Gallery 55 Clarabe""."
+Clarabella,Mattamy Homes,Single-family,,Voyageur,445900,3185,"55 Clarabella Drive, Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/clarabella-d40/voyageur,35.558682,-78.866801,auto,"Single-family: builder plan library: matches the auto-verified Voyageur at Grove at Gin Branch (Mattamy Homes, 3,185 sf), a single-family; structured data: Mattamy floorplan card: ""Voyageur … Single Family … Starting From""; one-type community: Community page: ""ormation Contact Us Get Information Final Opportunities Clarabella Secluded enclave of 42 single-family homes offers small-town charm and big-city conveniences Get Information New Home Gallery 55 Clarabe""."
+Providence Creek,Mattamy Homes,Single-family,,Morgan,331900,1866,"27 Davinhall Dr., Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/providence-creek/morgan,35.473322,-78.815472,auto,"Single-family: builder plan library: matches the auto-verified Morgan at Magnolia Park (Mattamy Homes, 1,866 sf), a single-family; structured data: Mattamy floorplan card: ""Morgan … Single Family … Starting From""; one-type community: Community page: ""com
+SCHEDULE APPOINTMENT
+GET INFORMATION
+
+NOW SELLING
+
+Providence Creek
+Healthy, stylish single-family living with relaxing amenities in Harnett County""."
+Providence Creek,Mattamy Homes,Single-family,,Cascades,333900,1882,"27 Davinhall Dr., Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/providence-creek/cascades,35.473322,-78.815472,auto,"Single-family: structured data: Mattamy floorplan card: ""Cascades … Single Family … Starting From""; one-type community: Community page: ""com
+SCHEDULE APPOINTMENT
+GET INFORMATION
+
+NOW SELLING
+
+Providence Creek
+Healthy, stylish single-family living with relaxing amenities in Harnett County""."
+Providence Creek,Mattamy Homes,Single-family,,Glades,338900,2007,"27 Davinhall Dr., Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/providence-creek/glades,35.473322,-78.815472,auto,"Single-family: builder plan library: matches the auto-verified Glades at Bloom (Mattamy Homes, 2,007 sf), a single-family; structured data: Mattamy floorplan card: ""Glades … Single Family … Starting From""; one-type community: Community page: ""com
+SCHEDULE APPOINTMENT
+GET INFORMATION
+
+NOW SELLING
+
+Providence Creek
+Healthy, stylish single-family living with relaxing amenities in Harnett County""."
+Providence Creek,Mattamy Homes,Single-family,,Redwood,355900,2324,"27 Davinhall Dr., Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/providence-creek/redwood,35.473322,-78.815472,auto,"Single-family: builder plan library: matches the auto-verified Redwood at Grove at Gin Branch (Mattamy Homes, 2,324 sf), a single-family; structured data: Mattamy floorplan card: ""Redwood … Single Family … Starting From""; one-type community: Community page: ""com
+SCHEDULE APPOINTMENT
+GET INFORMATION
+
+NOW SELLING
+
+Providence Creek
+Healthy, stylish single-family living with relaxing amenities in Harnett County""."
+Providence Creek,Mattamy Homes,Single-family,,Clearwater,370900,2339,"27 Davinhall Dr., Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/providence-creek/clearwater,35.473322,-78.815472,auto,"Single-family: builder plan library: matches the auto-verified Clearwater at Bloom (Mattamy Homes, 2,339 sf), a single-family; structured data: Mattamy floorplan card: ""Clearwater … Single Family … Starting From""; one-type community: Community page: ""com
+SCHEDULE APPOINTMENT
+GET INFORMATION
+
+NOW SELLING
+
+Providence Creek
+Healthy, stylish single-family living with relaxing amenities in Harnett County""."
+Providence Creek,Mattamy Homes,Single-family,,Shenandoah,374900,2567,"27 Davinhall Dr., Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/providence-creek/shenandoah,35.473322,-78.815472,auto,"Single-family: builder plan library: matches the auto-verified Shenandoah at Bloom (Mattamy Homes, 2,567 sf), a single-family; structured data: Mattamy floorplan card: ""Shenandoah … Single Family … Starting From""; one-type community: Community page: ""com
+SCHEDULE APPOINTMENT
+GET INFORMATION
+
+NOW SELLING
+
+Providence Creek
+Healthy, stylish single-family living with relaxing amenities in Harnett County""."
+Providence Creek,Mattamy Homes,Single-family,,Sequoia,391900,2810,"27 Davinhall Dr., Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/providence-creek/sequoia,35.473322,-78.815472,auto,"Single-family: builder plan library: matches the auto-verified Sequoia at Magnolia Park (Mattamy Homes, 2,810 sf), a single-family; structured data: Mattamy floorplan card: ""Sequoia … Single Family … Starting From""; one-type community: Community page: ""com
+SCHEDULE APPOINTMENT
+GET INFORMATION
+
+NOW SELLING
+
+Providence Creek
+Healthy, stylish single-family living with relaxing amenities in Harnett County""."
+Providence Creek,Mattamy Homes,Single-family,,Voyageur,411900,3185,"27 Davinhall Dr., Fuquay-Varina, NC 27526",https://mattamyhomes.com/north-carolina/raleigh/fuquay-varina/providence-creek/voyageur,35.473322,-78.815472,auto,"Single-family: builder plan library: matches the auto-verified Voyageur at Grove at Gin Branch (Mattamy Homes, 3,185 sf), a single-family; structured data: Mattamy floorplan card: ""Voyageur … Single Family … Starting From""; one-type community: Community page: ""com
+SCHEDULE APPOINTMENT
+GET INFORMATION
+
+NOW SELLING
+
+Providence Creek
+Healthy, stylish single-family living with relaxing amenities in Harnett County""."
