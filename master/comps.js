@@ -11,12 +11,16 @@ window.NC_MASTER = {
   {"town": "Northwest Raleigh (Brier Creek) (27617)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Raleigh", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "Rolesville", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
+  {"town": "South Durham / RTP (27713)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "South Raleigh (27603)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Southeast Raleigh (27610)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Southwest Raleigh (27606)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09", "noneFound": true},
   {"town": "Wendell", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"}
  ],
  "communities": [
+  {"id": "751-south--lennar", "community": "751 South", "builder": "Lennar", "town": "Durham", "address": "Trilith Place, Durham, NC 27713", "lat": 35.879643, "lon": -78.956918, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Townhome", "line": "", "plan": "Barrett", "price": 448990, "sqft": 2192, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/751-south"}
+  ]},
   {"id": "brooks-mill-edge-series--kb-home", "community": "Brooks Mill Edge Series", "builder": "KB Home", "town": "Durham", "address": "2008 Oakdale Dr., Durham, NC 27703", "lat": 35.93688, "lon": -78.77834, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Townhome", "line": "", "plan": "Plan 1155", "price": 270990, "sqft": 1155, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/brooks-mill-edge-series/plan-1155-modeled"},
     {"homeType": "Townhome", "line": "", "plan": "Plan 1359", "price": 288990, "sqft": 1359, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/brooks-mill-edge-series/plan-1359-modeled"},
