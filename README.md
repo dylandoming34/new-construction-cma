@@ -110,7 +110,8 @@ There is no login and no server. Everything you enter stays in your browser
 address lookups: the address text you type goes to OpenStreetMap's Nominatim
 service to find its location, and, only for the subject site when Nominatim finds
 nothing, to the U.S. Census Bureau Geocoder (read with JSONP, because it sends no
-CORS header). Lookups run only when you press **Locate**, at most one Nominatim
+CORS header; the page loads JSONP only from the official `geocoding.geo.census.gov`
+host over https and refuses any other URL). Lookups run only when you press **Locate**, at most one Nominatim
 request every 1.1 seconds, and every answer is cached in your browser.
 
 The subject site search is forgiving because every comp is in the Triangle: a
@@ -142,3 +143,8 @@ builder.
 It's a static site with no build step. Deploy the folder to Vercel (or any
 static host). `.vercelignore` keeps `data/`, `.claude/` and this README out of
 the deployment.
+
+## Roadmap
+
+- Move the Census fallback to a small server proxy, so the page no longer loads
+  a script from census.gov (JSONP) to read its answers.

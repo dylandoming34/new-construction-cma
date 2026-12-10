@@ -500,18 +500,24 @@ function nomList(q,tri){
     G[k]=r;saveG();return r;
   },()=>G[k]);
 }
-/* the Census geocoder sends no CORS header, so it is read through JSONP (a script tag with a one-time callback) */
-function jsonp(url,ms){return new Promise(done=>{
+/* the Census geocoder sends no CORS header, so it is read through JSONP (a script tag with a one-time callback).
+   Only the official host may be loaded this way: any other URL is refused before a script tag is made. */
+const CENSUS_HOST='geocoding.geo.census.gov';
+function censusJsonp(path,params,ms){return new Promise(done=>{
+  let u;try{u=new URL(path,'https://'+CENSUS_HOST)}catch(e){done(null);return}
+  if(u.protocol!=='https:'||u.hostname!==CENSUS_HOST||u.port!==''||!u.pathname.startsWith('/geocoder/')){done(null);return}
   const cb='censusCb'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),el=document.createElement('script');let over=false;
+  for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);
+  u.searchParams.set('format','jsonp');u.searchParams.set('callback',cb);
   const fin=v=>{if(over)return;over=true;clearTimeout(t);window[cb]=()=>{};el.remove();done(v)};
   const t=setTimeout(()=>fin(null),ms);window[cb]=j=>fin(j);el.onerror=()=>fin(null);
-  el.src=url+'&format=jsonp&callback='+cb;document.head.appendChild(el)})}
+  el.src=u.href;document.head.appendChild(el)})}
 const titleCase=s=>String(s||'').toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
 function censusLabel(m){const p=String(m||'').split(',').map(x=>x.trim());const zip=/^\d{5}$/.test(p[p.length-1])?p.pop():'';if(/^[A-Z]{2}$/.test(p[p.length-1]||''))p.pop();
   return [titleCase(p[0]),titleCase(p[1])].filter(Boolean).join(', ')+(zip?' '+zip:'')}
 async function censusList(q,tri){
   const k='census|'+(tri?'tri|':'')+norm(q);if(G[k])return G[k];
-  const j=await jsonp('https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress?benchmark=Public_AR_Current&vintage=Current_Current&layers=Counties&address='+encodeURIComponent(q),15000);
+  const j=await censusJsonp('/geocoder/geographies/onelineaddress',{benchmark:'Public_AR_Current',vintage:'Current_Current',layers:'Counties',address:q},15000);
   if(!j||!j.result)return {err:'the Census geocoder could not be reached'};
   const ms=Array.isArray(j.result.addressMatches)?j.result.addressMatches:[];
   const r={list:distinct(ms.filter(x=>!tri||inTri((((x.geographies||{}).Counties||[])[0]||{}).NAME)).map(x=>({lat:+(x.coordinates||{}).y,lon:+(x.coordinates||{}).x,label:censusLabel(x.matchedAddress)})).filter(x=>isFinite(x.lat)&&isFinite(x.lon)))};
