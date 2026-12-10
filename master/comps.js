@@ -6,6 +6,7 @@ window.NC_MASTER = {
   {"town": "Knightdale", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "Raleigh", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "Rolesville", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
+  {"town": "Southeast Raleigh (27610)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Wendell", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"}
  ],
  "communities": [
@@ -20,12 +21,18 @@ window.NC_MASTER = {
   ]},
   {"id": "gatsby-station--kb-home", "community": "Gatsby Station", "builder": "KB Home", "town": "Garner", "address": "205 Gatsby Station Blvd, Garner, NC 27610", "lat": 35.688571, "lon": -78.523858, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Single-family", "line": "", "plan": "Plan 1582", "price": 372990, "sqft": 1582, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/gatsby-station/plan-1582"},
-    {"homeType": "Single-family", "line": "", "plan": "Plan 1707", "price": 386990, "sqft": 1707, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/gatsby-station/plan-1707"},
+    {"homeType": "Single-family", "line": "", "plan": "Plan 1707", "price": 386990, "sqft": 1707, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/gatsby-station/plan-1707-modeled"},
     {"homeType": "Single-family", "line": "", "plan": "Plan 2074", "price": 397990, "sqft": 2074, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/gatsby-station/plan-2074"},
     {"homeType": "Single-family", "line": "", "plan": "Plan 2338", "price": 409990, "sqft": 2338, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/gatsby-station/plan-2338"},
-    {"homeType": "Single-family", "line": "", "plan": "Plan 2539", "price": 427990, "sqft": 2539, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/gatsby-station/plan-2539"},
+    {"homeType": "Single-family", "line": "", "plan": "Plan 2539", "price": 427990, "sqft": 2539, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/gatsby-station/plan-2539-modeled"},
     {"homeType": "Single-family", "line": "", "plan": "Plan 2723", "price": 432990, "sqft": 2723, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/gatsby-station/plan-2723"},
     {"homeType": "Single-family", "line": "", "plan": "Plan 3147", "price": 454990, "sqft": 3147, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/gatsby-station/plan-3147"}
+  ]},
+  {"id": "gatsby-station-townhomes--kb-home", "community": "Gatsby Station Townhomes", "builder": "KB Home", "town": "Garner", "address": "462 Yurman Drive, Garner, NC 27610", "lat": 35.688471, "lon": -78.524501, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1306", "price": 289990, "sqft": 1306, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/gatsby-station-townhomes/plan-1306"},
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1446", "price": 294990, "sqft": 1446, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/gatsby-station-townhomes/plan-1446"},
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1576", "price": 314990, "sqft": 1576, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/gatsby-station-townhomes/plan-1576-modeled"},
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1661", "price": 319990, "sqft": 1661, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/gatsby-station-townhomes/plan-1661"}
   ]},
   {"id": "golden-trace--lennar", "community": "Golden Trace", "builder": "Lennar", "town": "Garner", "address": "209 Golden Trace Drive, Garner, NC 27529", "lat": 35.654551, "lon": -78.58577, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Single-family", "line": "Cottage", "plan": "Scottsdale", "price": 379990, "sqft": 2025, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/garner/golden-trace/cottage-collection/scottsdale"},
@@ -133,6 +140,12 @@ window.NC_MASTER = {
     {"homeType": "Single-family", "line": "", "plan": "Lehigh", "price": 469990, "sqft": 3010, "source": "https://www.ryanhomes.com/new-homes/communities/10222120152849/north-carolina/raleigh/allen-park"},
     {"homeType": "Single-family", "line": "", "plan": "York", "price": 499990, "sqft": 3656, "source": "https://www.ryanhomes.com/new-homes/communities/10222120152849/north-carolina/raleigh/allen-park"}
   ]},
+  {"id": "biltmore--kb-home", "community": "Biltmore", "builder": "KB Home", "town": "Raleigh", "address": "704 Sao Miguel Lane, Raleigh, NC 27610", "lat": 35.743276, "lon": -78.630341, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1445", "price": 256990, "sqft": 1445, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/biltmore/plan-1445-modeled"},
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1451", "price": 267990, "sqft": 1451, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/biltmore/plan-1451"},
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1466", "price": 261990, "sqft": 1466, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/biltmore/plan-1466-modeled"},
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1471", "price": 272990, "sqft": 1471, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/biltmore/plan-1471"}
+  ]},
   {"id": "blue-run--caruso-homes", "community": "Blue Run", "builder": "Caruso Homes", "town": "Raleigh", "address": "7193 Blue Run Lane, Raleigh, NC 27604", "lat": 35.83842, "lon": -78.52001, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Single-family", "line": "", "plan": "Tillery", "price": 439900, "sqft": 1967, "source": "https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/18154/"},
     {"homeType": "Single-family", "line": "", "plan": "Badin", "price": 439900, "sqft": 2215, "source": "https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/18154/"},
@@ -146,6 +159,9 @@ window.NC_MASTER = {
     {"homeType": "Single-family", "line": "Summit", "plan": "Mayflower III", "price": 436990, "sqft": 2472, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/raleigh/everlee-summit/mayflower-iii"},
     {"homeType": "Single-family", "line": "Summit", "plan": "Landrum III", "price": 452990, "sqft": 2619, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/raleigh/everlee-summit/landrum-iii"},
     {"homeType": "Single-family", "line": "Summit", "plan": "Tryon III", "price": 481990, "sqft": 3037, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/raleigh/everlee-summit/tryon-iii"}
+  ]},
+  {"id": "montage-west-townes--lennar", "community": "Montage West Townes", "builder": "Lennar", "town": "Raleigh", "address": "352 Diversity Way, Raleigh, NC 27610", "lat": 35.773944, "lon": -78.586536, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Townhome", "line": "", "plan": "Miles", "price": 353990, "sqft": 1984, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/raleigh/montage-west-townes/miles"}
   ]},
   {"id": "rolesville-crossing--lennar", "community": "Rolesville Crossing", "builder": "Lennar", "town": "Rolesville", "address": "437 Green River Way, Rolesville, NC 27587", "lat": 35.884987, "lon": -78.447704, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Single-family", "line": "Highland", "plan": "Clifton", "price": 448990, "sqft": 2391, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/rolesville/rolesville-crossing/highland-collection/clifton"},
