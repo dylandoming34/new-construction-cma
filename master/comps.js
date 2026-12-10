@@ -6,6 +6,7 @@ window.NC_MASTER = {
   {"town": "East Raleigh (27604)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Garner", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "Knightdale", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
+  {"town": "North Durham (27704)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "North Raleigh (27614)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09", "noneFound": true},
   {"town": "Northeast Raleigh (27616)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Northwest Raleigh (Brier Creek) (27617)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
@@ -21,6 +22,11 @@ window.NC_MASTER = {
   {"id": "751-south--lennar", "community": "751 South", "builder": "Lennar", "town": "Durham", "address": "Trilith Place, Durham, NC 27713", "lat": 35.879643, "lon": -78.956918, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Townhome", "line": "", "plan": "Barrett", "price": 448990, "sqft": 2192, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/751-south"}
   ]},
+  {"id": "aster-ridge--kb-home", "community": "Aster Ridge", "builder": "KB Home", "town": "Durham", "address": "1016 Mountain Crown St., Durham, NC 27704", "lat": 36.007098, "lon": -78.84717, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1155", "price": 259990, "sqft": 1155, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/aster-ridge/plan-1155-modeled"},
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1359", "price": 269990, "sqft": 1359, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/aster-ridge/plan-1359-modeled"},
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1601", "price": 289990, "sqft": 1601, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/aster-ridge/plan-1601-modeled"}
+  ]},
   {"id": "brooks-mill-edge-series--kb-home", "community": "Brooks Mill Edge Series", "builder": "KB Home", "town": "Durham", "address": "2008 Oakdale Dr., Durham, NC 27703", "lat": 35.93688, "lon": -78.77834, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Townhome", "line": "", "plan": "Plan 1155", "price": 270990, "sqft": 1155, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/brooks-mill-edge-series/plan-1155-modeled"},
     {"homeType": "Townhome", "line": "", "plan": "Plan 1359", "price": 288990, "sqft": 1359, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/brooks-mill-edge-series/plan-1359-modeled"},
@@ -32,6 +38,22 @@ window.NC_MASTER = {
     {"homeType": "Townhome", "line": "", "plan": "Plan 1741", "price": 360990, "sqft": 1741, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/brooks-mill-reserve-series/plan-1741"},
     {"homeType": "Townhome", "line": "", "plan": "Plan 1901", "price": 358990, "sqft": 1901, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/brooks-mill-reserve-series/plan-1901"},
     {"homeType": "Townhome", "line": "", "plan": "Plan 1913", "price": 364990, "sqft": 1913, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/brooks-mill-reserve-series/plan-1913-modeled"}
+  ]},
+  {"id": "carpenter-falls--centex", "community": "Carpenter Falls", "builder": "Centex", "town": "Durham", "address": "3115 Carpenter Road, Durham, NC 27704", "lat": 36.026461, "lon": -78.81574, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "", "plan": "Ibis", "price": 409990, "sqft": 1775, "source": "https://www.centex.com/homes/north-carolina/raleigh/durham/carpenter-falls-211453/ibis-699302"},
+    {"homeType": "Single-family", "line": "", "plan": "Oriole", "price": 364990, "sqft": 1923, "source": "https://www.centex.com/homes/north-carolina/raleigh/durham/carpenter-falls-211453/oriole-699303"},
+    {"homeType": "Single-family", "line": "", "plan": "Raven", "price": 399990, "sqft": 1996, "source": "https://www.centex.com/homes/north-carolina/raleigh/durham/carpenter-falls-211453/raven-699304"},
+    {"homeType": "Single-family", "line": "", "plan": "Rosella", "price": 419990, "sqft": 2322, "source": "https://www.centex.com/homes/north-carolina/raleigh/durham/carpenter-falls-211453/rosella-699305"},
+    {"homeType": "Single-family", "line": "", "plan": "Starling", "price": 444990, "sqft": 2518, "source": "https://www.centex.com/homes/north-carolina/raleigh/durham/carpenter-falls-211453/starling-699306"},
+    {"homeType": "Single-family", "line": "", "plan": "Whimbrel", "price": 454990, "sqft": 2670, "source": "https://www.centex.com/homes/north-carolina/raleigh/durham/carpenter-falls-211453/whimbrel-699307"},
+    {"homeType": "Townhome", "line": "", "plan": "Hemingway", "price": 296990, "sqft": 1558, "source": "https://www.centex.com/homes/north-carolina/raleigh/durham/carpenter-falls-211453/hemingway-699301"}
+  ]},
+  {"id": "carver-station--d-r-horton", "community": "Carver Station", "builder": "D.R. Horton", "town": "Durham", "address": "1002 Holden Vista Circle, Durham, NC 27704", "lat": 36.04645, "lon": -78.88416, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "", "plan": "Darwin", "price": 374990, "sqft": 1749, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/carver-station/floor-plans/1749"},
+    {"homeType": "Single-family", "line": "", "plan": "Walden", "price": 389990, "sqft": 2057, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/carver-station/floor-plans/2057"},
+    {"homeType": "Single-family", "line": "", "plan": "Elston", "price": 392990, "sqft": 2174, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/carver-station/floor-plans/2174"},
+    {"homeType": "Single-family", "line": "", "plan": "Manning", "price": 400990, "sqft": 2203, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/carver-station/floor-plans/2203"},
+    {"homeType": "Single-family", "line": "", "plan": "Robie", "price": 406990, "sqft": 2368, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/carver-station/floor-plans/2361"}
   ]},
   {"id": "copper-run-south--d-r-horton", "community": "Copper Run South", "builder": "D.R. Horton", "town": "Durham", "address": "1808 Hinesley Drive, Durham, NC 27703", "lat": 35.94345, "lon": -78.83438, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Townhome", "line": "", "plan": "Denver", "price": 341490, "sqft": 1678, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/copper-run-south/floor-plans/1564"},
@@ -49,6 +71,11 @@ window.NC_MASTER = {
     {"homeType": "Townhome", "line": "", "plan": "Crestwind", "price": 329990, "sqft": 1900, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/everton-211408/crestwind-698453"},
     {"homeType": "Townhome", "line": "", "plan": "Stillwell", "price": 409990, "sqft": 2050, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/everton-211408/stillwell-698458"},
     {"homeType": "Townhome", "line": "", "plan": "Cooper", "price": 408990, "sqft": 2060, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/everton-211408/cooper-698456"}
+  ]},
+  {"id": "griffin-place--ryan-homes", "community": "Griffin Place", "builder": "Ryan Homes", "town": "Durham", "address": "1005 Merlin Street, Durham, NC 27704", "lat": 36.02665, "lon": -78.839009, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "", "plan": "Sequoia", "price": 322990, "sqft": 1749, "source": "https://www.ryanhomes.com/new-homes/communities/10222120153072/north-carolina/durham/griffin-place"},
+    {"homeType": "Single-family", "line": "", "plan": "Torrey", "price": 342990, "sqft": 1946, "source": "https://www.ryanhomes.com/new-homes/communities/10222120153072/north-carolina/durham/griffin-place"},
+    {"homeType": "Single-family", "line": "", "plan": "Woodford", "price": 367990, "sqft": 2275, "source": "https://www.ryanhomes.com/new-homes/communities/10222120153072/north-carolina/durham/griffin-place"}
   ]},
   {"id": "mica-ridge--lennar", "community": "Mica Ridge", "builder": "Lennar", "town": "Durham", "address": "1003 Shiny Pearl Way, Durham, NC 27703", "lat": 35.959138, "lon": -78.8362, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Single-family", "line": "", "plan": "Somerset III", "price": 445990, "sqft": 2581, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/mica-ridge/somerset-iii"},
@@ -103,6 +130,11 @@ window.NC_MASTER = {
     {"homeType": "Townhome", "line": "", "plan": "Oxford", "price": 471900, "sqft": 1853, "source": "https://www.epconcommunities.com/find-your-home/communities/north-carolina/raleighdurham/durham/durham/the-courtyards-at-oak-grove/home-plans/townhome--oxford"},
     {"homeType": "Townhome", "line": "Carriage", "plan": "Gladstone", "price": 436400, "sqft": 1347, "source": "https://www.epconcommunities.com/find-your-home/communities/north-carolina/raleighdurham/durham/durham/the-courtyards-at-oak-grove/home-plans/carriage--gladstone"},
     {"homeType": "Townhome", "line": "Carriage", "plan": "Rockaway", "price": 439400, "sqft": 1402, "source": "https://www.epconcommunities.com/find-your-home/communities/north-carolina/raleighdurham/durham/durham/the-courtyards-at-oak-grove/home-plans/carriage--rockaway"}
+  ]},
+  {"id": "the-townes-at-carver-station--d-r-horton", "community": "The Townes at Carver Station", "builder": "D.R. Horton", "town": "Durham", "address": "1002 Holden Vista Circle, Durham, NC 27704", "lat": 36.04645, "lon": -78.88415, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Townhome", "line": "", "plan": "Altamont", "price": 293990, "sqft": 1381, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/the-townes-at-carver-station/floor-plans/1381"},
+    {"homeType": "Townhome", "line": "", "plan": "Pearson II", "price": 295990, "sqft": 1418, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/the-townes-at-carver-station/floor-plans/1419"},
+    {"homeType": "Townhome", "line": "", "plan": "Mitchell", "price": 302990, "sqft": 1554, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/the-townes-at-carver-station/floor-plans/1554"}
   ]},
   {"id": "triple-crown--lennar", "community": "Triple Crown", "builder": "Lennar", "town": "Durham", "address": "2001 English Saddle Lane, Durham, NC 27703", "lat": 35.97719, "lon": -78.77592, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Single-family", "line": "Hanover", "plan": "Chadwick", "price": 392990, "sqft": 1924, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/hanover-collection"},
