@@ -67,8 +67,9 @@ The default view is centered on downtown Knightdale, NC. The two subject plans
   address and merges the same way, committing as "Comps: <Town> area". The
   address itself is never saved in the project.
 
-Both use builder websites only, skip 55+ communities, never estimate, and never
-push to GitHub. Merging matches communities by name and builder, adds new ones,
+Both find communities through aggregator sites (NewHomeSource, Zillow, Jome) but
+take every price from the builder's own website. They skip 55+ communities, never
+estimate, and never push to GitHub. Merging matches communities by name and builder, adds new ones,
 updates prices and records the date each was checked
 (`.claude/comps/merge.py`).
 
