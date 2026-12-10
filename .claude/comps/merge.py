@@ -3,6 +3,7 @@
 
   merge.py <research.csv> --kind sweep --town "<Town>" [--date YYYY-MM-DD]
            [--mark-inactive "Community|Builder|reason" ...] [--dry-run]
+  merge.py <research.csv> --kind sweep --zip 27610 --label "Southeast Raleigh" [same options]
   merge.py <research.csv> --kind comps --home-type Single-family|Townhome [--date ...] [--dry-run]
 
 Research CSV header (the app's CSV format):
@@ -17,8 +18,10 @@ Rules:
   lastChecked date.
 - Nothing is marked inactive unless it is named with --mark-inactive (after checking the
   builder's site). The record stays in the file, hidden on the website.
-- Coverage: a sweep records the town as fully swept (both home types). /comps records each
-  town it touched as partial coverage for that home type, unless that town was already swept.
+- Coverage: a sweep records the town as fully swept (both home types). A ZIP sweep records
+  the area as "<label> (<ZIP>)", for example "Southeast Raleigh (27610)", and every community
+  in its CSV must have that ZIP in its address. /comps records each town it touched as partial
+  coverage for that home type, unless that town was already swept.
 - Every row is checked before anything is written. Problems stop the merge.
 """
 import argparse, csv, datetime, json, os, re, sys
@@ -38,6 +41,10 @@ def slug(s):
 
 def key(community, builder):
     return norm(community) + '|' + norm(builder)
+
+def zip_of(address):
+    m = re.search(r',\s*[A-Z]{2}\s*(\d{5})', address or '')
+    return m.group(1) if m else ''
 
 def town_of(address):
     m = re.search(r',\s*([^,]+?),\s*[A-Z]{2}\s*\d{5}', address or '')
@@ -113,14 +120,23 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('csv')
     ap.add_argument('--kind', choices=['sweep', 'comps'], required=True)
-    ap.add_argument('--town', help='town swept (required for --kind sweep)')
+    ap.add_argument('--town', help='town swept (a sweep needs --town, or --zip with --label)')
+    ap.add_argument('--zip', help='ZIP code swept, with --label')
+    ap.add_argument('--label', help='area name for a ZIP sweep, for example "Southeast Raleigh"')
     ap.add_argument('--home-type', choices=TYPES, help='home type researched (required for --kind comps)')
     ap.add_argument('--date', default=datetime.date.today().isoformat())
     ap.add_argument('--mark-inactive', action='append', default=[], metavar='"Community|Builder|reason"')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
-    if a.kind == 'sweep' and not a.town:
-        sys.exit('--town is required for a sweep')
+    if a.zip or a.label:
+        if a.kind != 'sweep' or a.town or not (a.zip and a.label):
+            sys.exit('--zip and --label go together, only with --kind sweep and without --town')
+        if not re.fullmatch(r'\d{5}', a.zip):
+            sys.exit(f'--zip must be 5 digits: {a.zip}')
+        a.label = a.label.strip()
+    if a.kind == 'sweep' and not (a.town or a.zip):
+        sys.exit('a sweep needs --town, or --zip with --label')
+    area = f'{a.label} ({a.zip})' if a.zip else a.town
     if a.kind == 'comps' and not a.home_type:
         sys.exit('--home-type is required for --kind comps')
     if a.kind == 'comps' and a.mark_inactive:
@@ -128,6 +144,11 @@ def main():
     researched = set(TYPES) if a.kind == 'sweep' else {a.home_type}
 
     rows = read_research(a.csv)
+    if a.zip:
+        out = sorted({f"{r['Community']} ({zip_of(r['Address']) or 'no ZIP'})" for r in rows if zip_of(r['Address']) != a.zip})
+        if out:
+            print(f'PROBLEMS (nothing written): not in ZIP {a.zip}:\n  ' + '\n  '.join(out))
+            sys.exit(1)
     if a.kind == 'comps':
         wrong = {r['Home Type'] for r in rows} - researched
         if wrong:
@@ -204,7 +225,7 @@ def main():
     # coverage
     cov = {norm(x['town']): x for x in m['coverage']}
     if a.kind == 'sweep':
-        cov[norm(a.town)] = {'town': a.town, 'full': True, 'homeTypes': TYPES, 'date': a.date}
+        cov[norm(area)] = {'town': area, 'full': True, 'homeTypes': TYPES, 'date': a.date}
     else:
         for c in list(added_c) + updated_c + unchanged_c:
             t = c.get('town')
@@ -222,10 +243,11 @@ def main():
     missing = []
     if a.kind == 'sweep':
         done = set(groups) | {key(c['community'], c['builder']) for c in inactive}
-        missing = [c for c in m['communities'] if norm(c.get('town')) == norm(a.town)
+        inside = (lambda c: zip_of(c.get('address')) == a.zip) if a.zip else (lambda c: norm(c.get('town')) == norm(a.town))
+        missing = [c for c in m['communities'] if inside(c)
                    and c.get('status') == 'active' and key(c['community'], c['builder']) not in done]
 
-    print(f'{"DRY RUN: " if a.dry_run else ""}{a.kind} merge, {a.date}, home types: {", ".join(sorted(researched))}')
+    print(f'{"DRY RUN: " if a.dry_run else ""}{a.kind} merge{" of " + area if a.kind == "sweep" else ""}, {a.date}, home types: {", ".join(sorted(researched))}')
     print(f'Communities added: {len(added_c)}')
     for c in added_c:
         print(f'  + {c["community"]} ({c["builder"]}, {c["town"]}): {len(c["plans"])} plans')

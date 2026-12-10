@@ -58,7 +58,9 @@ The default view is centered on downtown Knightdale, NC. The two subject plans
 ### Updating the data (Claude Code)
 
 - `/sweep <town>` researches every active community in a town and merges it
-  into the master dataset, then commits it as "Sweep: <Town>".
+  into the master dataset, then commits it as "Sweep: <Town>". It also takes a
+  ZIP code and an area label, for example `/sweep 27610 "Southeast Raleigh"`,
+  which shows in Coverage as "Southeast Raleigh (27610)".
 - `/comps "<address>" [single-family|townhome]` researches within 5 miles of an
   address and merges the same way, committing as "Comps: <Town> area". The
   address itself is never saved in the project.
