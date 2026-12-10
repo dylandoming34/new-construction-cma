@@ -30,7 +30,7 @@ by home type. No research step is needed on the site.
 4. Enter your own plans under **Subject product**.
 5. To add comps of your own, click **+ Add community** or **Upload CSV**. They're
    marked "Yours" and kept only in your browser. **Download CSV** exports the
-   communities listed, in the upload format. **Reset to Knightdale sample** puts
+   communities listed, in the upload format. **Reset to sample** puts
    the subject back to the default and removes your own comps.
 6. Click **Print / Save as PDF** for the report.
 
@@ -67,11 +67,11 @@ plans of the selected type; the row notes "Also sells townhomes" (or single-fami
 The dated research CSVs in `data/` are a record of each sweep. They are never merged a
 second time: that would undo later home type checks and corrections.
 
-The master dataset starts with 27 single-family communities in Knightdale,
-Wendell, Garner, east Raleigh and Rolesville, researched December 9, 2026
-(partial coverage).
+The site lists the towns and areas covered, and the date of the last update.
 
-The default view is centered on downtown Knightdale, NC. The two subject plans
+The default view is centered on Southeast Raleigh (a central point in ZIP 27610
+near the densest cluster of communities, not a specific home), labeled
+"Raleigh, NC", at a 5-mile radius for single-family homes. The two subject plans
 ("Sample Plan A" and "Sample Plan B" at "Sample Subject Site") are
 **placeholders**, not real homes.
 
@@ -96,7 +96,15 @@ updates prices and records the date each was checked
 There is no login and no server. Everything you enter stays in your browser
 (localStorage). The only outside requests are map tiles from OpenStreetMap and
 address lookups: the address text you type goes to OpenStreetMap's Nominatim
-service to find its location.
+service to find its location. Map data and address search are © OpenStreetMap
+contributors (ODbL); the credit is shown on the map and at the bottom of the page.
+Text from the master data and from CSVs you upload is escaped before it's shown,
+so it can't run as code, and **Download CSV** prefixes cells that start with
+`=`, `+`, `-` or `@` so a spreadsheet won't treat them as formulas.
+
+The page footer says base prices come from builder websites as of the last
+update, that the site isn't affiliated with any builder, and to verify with the
+builder.
 
 ## Files
 

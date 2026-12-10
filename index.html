@@ -30,6 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter","Inter
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
+.disc{padding:18px max(4vw,16px) 28px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}.disc p{margin:0 0 4px;max-width:90ch}.disc a{color:inherit}
 header.band{background:var(--bg);border-bottom:1px solid var(--line);padding-top:clamp(16px,2vw,24px)}
 h1{font-size:clamp(22px,2.6vw,30px);font-weight:650;line-height:1.2;margin:14px 0 0;letter-spacing:-.015em;text-wrap:balance;max-width:52ch}
 h2{font-size:20px;margin:0 0 10px;letter-spacing:-.01em}
@@ -185,6 +186,7 @@ section+section{border-top:1px solid var(--line)}
   .fig{height:2.5in;width:7.7in}td{white-space:nowrap}.legend{gap:0 8px;font-size:9px;margin:0}.lg{font-size:9px;min-height:0;padding:0 4px}.legend>span{min-height:0}
   table{font-size:8.5px}th{font-size:8.5px;padding:2px 5px}td{padding:1.5px 5px}.strip td,.strip th{padding:1.5px 5px}
   section+section{border:0}
+  .disc{padding:6px 0 0;font-size:8px;border-top:1px solid #999}
   #chart.hl .ser{opacity:1!important}#chart .ser.cur polyline.ln{stroke-width:2}.legend.hl .lg{opacity:1!important}.lg.cur{border-color:transparent;font-weight:500}.hlchip{display:none!important}
   #printTbl tr.pp td{color:#333}#printTbl tr.pc td{border-top:1px solid #999}
   section,table{break-inside:auto}tr{break-inside:avoid}
@@ -265,7 +267,7 @@ section+section{border-top:1px solid var(--line)}
     <input type="file" id="csv" accept=".csv,text/csv" hidden>
     <label class="chk"><input type="checkbox" id="replace"> Replace my comps on upload</label>
     <button type="button" id="sample">Download CSV</button>
-    <button type="button" id="reset">Reset to Knightdale sample</button>
+    <button type="button" id="reset">Reset to sample</button>
   </div>
   <p class="note" id="selSummary"></p>
   <div class="msg" id="msg" aria-live="polite"></div>
@@ -283,6 +285,7 @@ section+section{border-top:1px solid var(--line)}
   <div class="scroll"><table class="edit" id="subjTbl"></table></div>
 </div></section>
 </main>
+<footer class="disc"><div class="wrap"><p>Base prices from builder websites as of <span id="asOf">the date shown above</span>. Not affiliated with any builder. Prices, incentives and availability change; verify with the builder.</p><p>Map data and address search &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors (ODbL). Address lookups by OpenStreetMap Nominatim.</p></div></footer>
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="master/comps.js"></script>
@@ -294,7 +297,8 @@ try{localStorage.removeItem('nc-cma-v1')}catch(e){}
 /* ---------- master dataset: master/comps.js (built by .claude/comps/merge.py) ---------- */
 const MASTER=window.NC_MASTER&&Array.isArray(window.NC_MASTER.communities)?window.NC_MASTER:null;
 const MAXR=5; /* only communities within 5 mi of the subject are listed */
-const SITE={address:'Knightdale, NC',lat:35.7877,lon:-78.4831,label:'downtown Knightdale',src:'default'};
+/* default subject: a central point in Southeast Raleigh (ZIP 27610) near the densest cluster of communities, not a specific home */
+const SITE={address:'Raleigh, NC',lat:35.79,lon:-78.54,label:'Raleigh, NC',src:'default'};
 const SAMPLE_SUBJ=[{line:'',plan:'Sample Plan A',price:400000,sqft:1900},{line:'',plan:'Sample Plan B',price:412000,sqft:2100}];
 const slug=v=>String(v).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const ll2s=(a,b)=>`${a.toFixed(4)}, ${b.toFixed(4)}`;
@@ -330,6 +334,7 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.comps)&&
 /* older versions saved full copies of the default comps: keep only the site and subject plans */
 try{const o=JSON.parse(localStorage.getItem(OLDKEY));if(o&&Array.isArray(o.subj)&&o.site&&!localStorage.getItem(KEY)){const m=migrate({...o,comps:[],locs:{}});S={...S,site:m.site,subj:m.subj,subjInfo:m.subjInfo}}localStorage.removeItem(OLDKEY)}catch(e){}
 delete S.dflt;
+if(S.site.src==='default')S.site={...SITE}; /* a saved default site follows the current default; an address the user entered is kept */
 S.radius='5'; /* always open at 5 miles */
 let htf=S.subjInfo.homeType;   /* home type filter: follows the subject's type */
 let over={};                   /* hand-set include/exclude; reset with radius, filter or subject changes */
@@ -819,7 +824,7 @@ $('sHome').addEventListener('change',e=>{S.subjInfo.homeType=normHT(e.target.val
 $('addSubj').onclick=()=>{const last=S.subj[S.subj.length-1]||{};S.subj.push({line:last.line||'',plan:'',price:'',sqft:''});save();renderSubj();renderOutputs();$('subjTbl').querySelector(`[data-i="${S.subj.length-1}"][data-f="plan"]`)?.focus()};
 
 /* ---------- controls ---------- */
-$('reset').onclick=()=>{if(!confirm('Reset the subject site to downtown Knightdale with the sample subject plans, and remove the communities you added or uploaded? The master comp data is not affected.'))return;S={...sampleState(),radius:S.radius};htf=S.subjInfo.homeType;over={};siteErr='';fitNext=true;expanded.clear();stopPlace();save();syncSeg();renderSubj();refreshAll();$('msg').textContent='Reset to the Knightdale sample.'};
+$('reset').onclick=()=>{if(!confirm('Reset the subject site to the default (Raleigh, NC) with the sample subject plans, and remove the communities you added or uploaded? The master comp data is not affected.'))return;S={...sampleState(),radius:S.radius};htf=S.subjInfo.homeType;over={};siteErr='';fitNext=true;expanded.clear();stopPlace();save();syncSeg();renderSubj();refreshAll();$('msg').textContent='Reset to the sample.'};
 document.querySelectorAll('#radius button').forEach(b=>b.onclick=()=>{S.radius=b.dataset.r;over={};fitNext=true;syncSeg();refreshAll()});
 document.querySelectorAll('#htype button').forEach(b=>b.onclick=()=>{htf=b.dataset.h;over={};fitNext=true;syncSeg();refreshAll()});
 function syncSeg(){document.querySelectorAll('#radius button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===S.radius)));document.querySelectorAll('#htype button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.h===htf)))}
@@ -829,7 +834,8 @@ addEventListener('beforeprint',()=>{renderOutputs();draw(PRINT_W,PRINT_H)});addE
 
 /* ---------- CSV ---------- */
 const HEAD=['Community','Builder','Home Type','Product Line','Plan Name','Base Price','Square Footage','Address','Source','Latitude','Longitude'];
-const q=v=>/[",\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:String(v);
+/* text starting with = + - @ (or tab/CR) is prefixed with ' so a spreadsheet won't run it as a formula; plain numbers are left as they are */
+const q=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s)&&!/^-?\d+(\.\d+)?$/.test(s))s="'"+s;return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
 $('sample').onclick=()=>{ /* the communities listed in the table for the current home type */
   const gs=communities().filter(g=>g.match),rows=gs.flatMap(g=>g.rows.map(c=>[c.community,c.builder,c.homeType,c.line,c.plan,c.price,c.sqft,c.address,c.source,g.ok?g.loc.lat:'',g.ok?g.loc.lon:'']));
   if(!rows.length){$('msg').textContent='No communities to download.';return}
@@ -871,6 +877,7 @@ function renderSample(){
   const grp=new Map();
   for(const c of MASTER.coverage||[]){const ht=(c.homeTypes||[]).length>=2?'':', '+(c.homeTypes||[]).map(t=>t.toLowerCase()).join(', ')+' only';
     const k=c.noneFound?`checked, none found, ${fmtDate(c.date)}`:`${c.full?'full sweep':'partial'}${ht}, ${fmtDate(c.date)}`;if(!grp.has(k))grp.set(k,[]);grp.get(k).push(c.town)}
+  $('asOf').textContent=fmtDate(MASTER.updated);
   $('dataMsg').textContent=`Comp data updated ${fmtDate(MASTER.updated)} · Coverage: ${grp.size?[...grp].map(([k,t])=>`${t.join(', ')} (${k})`).join('; '):'none yet'}`;
 }
 function refreshAll(){renderSite();renderTable();renderMap();renderOutputs();renderSample()}
