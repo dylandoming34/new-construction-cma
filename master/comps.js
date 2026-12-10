@@ -15,6 +15,7 @@ window.NC_MASTER = {
   {"town": "South Durham / RTP (27713)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "South Raleigh (27603)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Southeast Raleigh (27610)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
+  {"town": "Southwest Durham (27707)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Southwest Raleigh (27606)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09", "noneFound": true},
   {"town": "Wendell", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"}
  ],
@@ -81,6 +82,13 @@ window.NC_MASTER = {
     {"homeType": "Single-family", "line": "", "plan": "Somerset III", "price": 445990, "sqft": 2581, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/mica-ridge/somerset-iii"},
     {"homeType": "Single-family", "line": "", "plan": "Winstead III", "price": 462990, "sqft": 2702, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/mica-ridge/winstead-iii"},
     {"homeType": "Single-family", "line": "", "plan": "Nelson", "price": 454990, "sqft": 2907, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/mica-ridge/nelson"}
+  ]},
+  {"id": "pinecrest--homes-by-dickerson", "community": "Pinecrest", "builder": "Homes by Dickerson", "town": "Durham", "address": "700 Lillian Mews, Durham, NC 27707", "lat": 35.982794, "lon": -78.91932, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "", "plan": "Dorothy", "price": 1299000, "sqft": 2412, "source": "https://www.homesbydickerson.com/new-homes/nc/durham/pinecrest/dorothy/"},
+    {"homeType": "Single-family", "line": "", "plan": "Hilda", "price": 1365000, "sqft": 2481, "source": "https://www.homesbydickerson.com/new-homes/nc/durham/pinecrest/hilda/"},
+    {"homeType": "Single-family", "line": "", "plan": "Amelia", "price": 1649000, "sqft": 3131, "source": "https://www.homesbydickerson.com/new-homes/nc/durham/pinecrest/amelia/"},
+    {"homeType": "Single-family", "line": "", "plan": "Beverly", "price": 1675000, "sqft": 3456, "source": "https://www.homesbydickerson.com/new-homes/nc/durham/pinecrest/beverly/"},
+    {"homeType": "Single-family", "line": "", "plan": "Caroline", "price": 1935000, "sqft": 4105, "source": "https://www.homesbydickerson.com/new-homes/nc/durham/pinecrest/caroline/"}
   ]},
   {"id": "shaw-ridge--lennar", "community": "Shaw Ridge", "builder": "Lennar", "town": "Durham", "address": "1509 Odette Way, Durham, NC 27703", "lat": 35.952888, "lon": -78.8006, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Single-family", "line": "", "plan": "Graham", "price": 519990, "sqft": 2922, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/shaw-ridge/graham"},
