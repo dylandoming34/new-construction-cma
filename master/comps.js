@@ -4,6 +4,7 @@ window.NC_MASTER = {
  "coverage": [
   {"town": "Garner", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "Knightdale", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
+  {"town": "North Raleigh (27614)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09", "noneFound": true},
   {"town": "Northeast Raleigh (27616)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Raleigh", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "Rolesville", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
