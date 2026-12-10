@@ -25,7 +25,7 @@ Arguments: `$ARGUMENTS`
 4. **Active communities only.** Skip anything:
    - sold out
    - coming soon with no prices
-   - **55+ or otherwise age-restricted** (for example "active adult", Del Webb, Regency)
+   - **55+, age-restricted or marketed to active adults** (for example Del Webb, Regency, Epcon's Courtyards communities), even when open to all ages
    - build-to-rent
    - condos or apartments
 
@@ -79,6 +79,7 @@ Arguments: `$ARGUMENTS`
    - Prices and sq ft are whole numbers with no `$` or commas.
    - Quote fields that contain commas.
    - One row per plan, active plans only.
+   - **Optional Type Check and Type Note columns.** Add `,Type Check,Type Note` to the end of the header when any plan's home type is inferred rather than clearly stated by the builder. Examples: a mixed community whose plan page doesn't say townhome or single-family, a "Multi-Family" label, or a type taken from a series name. Set Type Check to `review` and say why in Type Note. Use `verified` (with a note on who confirmed it and when) only when the user confirms a type. Leave both blank when the builder states the type plainly. The site shows a "Needs review" tag with the note. List every `review` plan under "Uncertain" in the summary.
    - If nothing in the area qualifies, write the header row only. The merge still runs and records the area in Coverage as "checked, none found" with the date (as long as the master has no active communities left there).
 
 5. **Dry run:**

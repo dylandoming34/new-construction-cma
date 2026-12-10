@@ -27,7 +27,7 @@ The repo is public. **Never write the subject address or its coordinates** into 
    - sold out
    - coming soon with no prices
    - a different home type (single-family run: skip townhomes, duets, condos, multi-family; townhome run: skip detached homes)
-   - **55+ or otherwise age-restricted** (for example "active adult", Del Webb, Regency)
+   - **55+, age-restricted or marketed to active adults** (for example Del Webb, Regency, Epcon's Courtyards communities), even when open to all ages
    - build-to-rent
 5. **Within 5 miles.** Straight-line distance from the subject to the community's sales center (or the builder's own map coordinates when no sales address is published). Anything over 5.00 mi is out.
 6. **If a site won't load, blocks the request, or doesn't show prices, skip it** and list it at the end with the reason. Do not work around blocks, logins, CAPTCHAs or robots rules, and do not call a builder's back-end APIs directly. Read only public pages.
@@ -73,6 +73,7 @@ The repo is public. **Never write the subject address or its coordinates** into 
    - Prices and sq ft are whole numbers with no `$` or commas.
    - Quote fields that contain commas.
    - One row per plan.
+   - **Optional Type Check and Type Note columns.** Add `,Type Check,Type Note` to the end of the header when any plan's home type is inferred rather than clearly stated by the builder. Examples: a mixed community whose plan page doesn't say townhome or single-family, a "Multi-Family" label, or a type taken from a series name. Set Type Check to `review` and say why in Type Note. Use `verified` (with a note on who confirmed it and when) only when the user confirms a type. Leave both blank when the builder states the type plainly. The site shows a "Needs review" tag with the note. List every `review` plan under "Uncertain" in the summary.
 
 7. **Check the radius:**
    `python3 .claude/comps/geo.py check data/<file>.csv <subject lat> <subject lon>`

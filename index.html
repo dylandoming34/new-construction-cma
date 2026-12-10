@@ -61,6 +61,10 @@ button.danger:hover{border-color:var(--alarm)}
 .status .ok{color:var(--good);font-weight:700;margin-right:5px}
 .status.data{margin-top:2px}
 .tag.own{margin:0 0 0 8px;font-size:11px;padding:1px 7px}
+.tag.rev{background:var(--warmbg);color:var(--warmfg);border-color:transparent}
+.tag.ver{background:var(--coolbg);color:var(--coolfg);border-color:transparent}
+.tag.sm{margin:0 0 0 8px;font-size:11px;padding:1px 7px}
+.tnote{display:block;font-size:12px;color:var(--ink2);margin-top:2px;max-width:46ch}
 .ro{margin:6px 0 10px;font-size:13px;color:var(--ink2)}
 .status.err,.err{color:var(--alarm)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:20px}
@@ -300,7 +304,7 @@ const fmtDate=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);retur
 /* master rows: one group per community, builder and home type; read-only on the site */
 const MROWS=[];
 if(MASTER)for(const c of MASTER.communities){if(c.status!=='active')continue;
-  for(const p of c.plans)MROWS.push({community:c.community,builder:c.builder,homeType:normHT(p.homeType),line:p.line||'',plan:p.plan,price:p.price,sqft:p.sqft,address:c.address,source:p.source,_k:'m:'+c.id+'|'+normHT(p.homeType),_m:c})}
+  for(const p of c.plans)MROWS.push({community:c.community,builder:c.builder,homeType:normHT(p.homeType),line:p.line||'',plan:p.plan,price:p.price,sqft:p.sqft,address:c.address,source:p.source,typeCheck:p.typeCheck||'',typeNote:p.typeNote||'',_k:'m:'+c.id+'|'+normHT(p.homeType),_m:c})}
 const ALL=()=>MROWS.concat(S.comps);
 /* S.comps holds only the user's own communities (added or uploaded); master data is never saved locally */
 function sampleState(){
@@ -515,7 +519,7 @@ function restoreFocus(f){if(!f)return;const el=T.querySelector(f.s);if(el){el.fo
 function summaryCells(g,dim){
   const st=locStatus(g),open=expanded.has(g.k);
   return `<td class="ck"><input type="checkbox" data-on="${esc(g.k)}" ${g.on?'checked':''} ${dim?'disabled':''} aria-label="Include ${esc(g.name)} in CMA"></td>
-  <td><button type="button" class="exp" aria-expanded="${open}"><span class="dot" style="background:${g.color}"></span>${esc(g.name)}${g.m?'':'<span class="tag own">Yours</span>'}</button></td>
+  <td><button type="button" class="exp" aria-expanded="${open}"><span class="dot" style="background:${g.color}"></span>${esc(g.name)}${g.m?'':'<span class="tag own">Yours</span>'}${g.rows.some(r=>r.typeCheck==='review')?'<span class="tag rev sm">Needs review</span>':''}</button></td>
   <td class="nw">${esc(g.builder||'—')}</td><td class="nw">${esc(g.ht)}</td>
   <td class="n ${st.bad?'err':''}">${esc(st.t)}</td><td class="n">${g.rows.length}</td><td class="n">${esc(g.sfR)}</td><td class="n">${esc(g.prR)}</td><td class="n">${psf(g.mpsf)}</td>
   <td class="chev" aria-hidden="true">${open?'▾':'▸'}</td>`;
@@ -532,9 +536,10 @@ function planRow(r,i){
 }
 function roPanel(g){
   const c=g.m,rows=g.rows.slice().sort((a,b)=>String(a.line||'').localeCompare(String(b.line||''),undefined,{numeric:true})||num(a.sqft)-num(b.sqft));
-  return `<p class="ro">${esc(c.address)} · ${mi(g.dist)} from subject · last checked ${esc(fmtDate(c.lastChecked))}. Builder's published base prices from the master dataset (read-only).</p>
+  const nrev=rows.filter(r=>r.typeCheck==='review').length;
+  return `<p class="ro">${esc(c.address)} · ${mi(g.dist)} from subject · last checked ${esc(fmtDate(c.lastChecked))}. Builder's published base prices from the master dataset (read-only).${nrev?` <strong>${nrev===rows.length?'The home type of every plan here':'The home type of '+plural(nrev,'plan')+' here'} was inferred, not clearly stated by the builder.</strong> Check the builder's site before relying on ${nrev===1?'it':'them'}.`:''}</p>
   <div class="scroll"><table class="plans"><thead><tr><th>Product line</th><th>Plan name</th><th class="n">Sq ft</th><th class="n">Base price</th><th class="n">$/sf</th><th>Source</th></tr></thead>
-  <tbody>${rows.map(r=>{const h=srcHref(r.source);return `<tr><td>${esc(r.line||'—')}</td><td>${esc(r.plan)}</td><td class="n">${sf(num(r.sqft))}</td><td class="n">${usd(num(r.price))}</td><td class="n">${valid(r)?psf(num(r.price)/num(r.sqft)):'—'}</td><td>${h?`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${esc(new URL(h).hostname.replace(/^www\./,''))}</a>`:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+  <tbody>${rows.map(r=>{const h=srcHref(r.source);return `<tr><td>${esc(r.line||'—')}</td><td>${esc(r.plan)}${r.typeCheck==='review'?`<span class="tag rev sm">Needs review</span><span class="tnote">${esc(r.typeNote)}</span>`:r.typeCheck==='verified'?`<span class="tag ver sm">Verified</span><span class="tnote">${esc(r.typeNote)}</span>`:''}</td><td class="n">${sf(num(r.sqft))}</td><td class="n">${usd(num(r.price))}</td><td class="n">${valid(r)?psf(num(r.price)/num(r.sqft)):'—'}</td><td>${h?`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${esc(new URL(h).hostname.replace(/^www\./,''))}</a>`:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function panel(g){
   if(g.m)return roPanel(g);

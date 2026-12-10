@@ -47,7 +47,10 @@ number. The site shows when the data was last updated and which towns are
 covered: a **full sweep** covers every active community in a town (single-family
 and townhome); **partial** coverage means only some communities were researched.
 **Checked, none found** means an area was swept and no community qualified (for
-example, only condos, 55+, coming-soon or unpriced communities).
+example, only condos, 55+ or active-adult, coming-soon or unpriced communities).
+**Needs review** marks a plan whose home type (single-family or townhome) was
+inferred rather than clearly stated by the builder. Expand the community to see
+why. **Verified** marks a home type someone has confirmed on the builder's site.
 
 The master dataset starts with 27 single-family communities in Knightdale,
 Wendell, Garner, east Raleigh and Rolesville, researched December 9, 2026
@@ -68,7 +71,7 @@ The default view is centered on downtown Knightdale, NC. The two subject plans
   address itself is never saved in the project.
 
 Both find communities through aggregator sites (NewHomeSource, Zillow, Jome) but
-take every price from the builder's own website. They skip 55+ communities, never
+take every price from the builder's own website. They skip 55+ and active-adult communities, never
 estimate, and never push to GitHub. Merging matches communities by name and builder, adds new ones,
 updates prices and records the date each was checked
 (`.claude/comps/merge.py`).

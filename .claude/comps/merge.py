@@ -25,6 +25,10 @@ Rules:
 - A sweep CSV may have the header and no rows: the area was checked and nothing qualified.
   When the area then has no active communities, coverage records it with "noneFound": true
   (shown on the site as "checked, none found").
+- Optional columns Type Check (blank, review or verified) and Type Note (the reason) flag a
+  plan whose home type the builder doesn't state clearly ("review"), or that someone confirmed
+  ("verified"). The site shows a "Needs review" tag with the reason. A later merge keeps an
+  earlier mark when its own row leaves Type Check blank.
 - Every row is checked before anything is written. Problems stop the merge.
 """
 import argparse, csv, datetime, json, os, re, sys
@@ -34,7 +38,9 @@ MASTER = os.path.join(ROOT, 'master', 'comps.js')
 PREFIX = 'window.NC_MASTER = '
 HEAD = ['Community', 'Builder', 'Home Type', 'Product Line', 'Plan Name', 'Base Price',
         'Square Footage', 'Address', 'Source', 'Latitude', 'Longitude']
+OPT = ['Type Check', 'Type Note']   # optional trailing columns
 TYPES = ['Single-family', 'Townhome']
+CHECKS = ['review', 'verified']
 
 def norm(s):
     return re.sub(r'\s+', ' ', str(s or '').strip().lower())
@@ -88,8 +94,9 @@ def write_master(m):
 def read_research(path, allow_empty=False):
     with open(path, newline='', encoding='utf-8-sig') as f:
         header = next(csv.reader(f), None)
-    if [h.strip() for h in header or []] != HEAD:
-        sys.exit('Header must be exactly: ' + ','.join(HEAD))
+    cols = [h.strip() for h in header or []]
+    if cols not in (HEAD, HEAD + OPT):
+        sys.exit('Header must be exactly: ' + ','.join(HEAD) + '  (optionally followed by ,' + ','.join(OPT) + ')')
     with open(path, newline='', encoding='utf-8-sig') as f:
         rows = list(csv.DictReader(f))
     if not rows and not allow_empty:
@@ -113,6 +120,14 @@ def read_research(path, allow_empty=False):
                 raise ValueError
         except ValueError:
             bad.append(f'row {i}: Latitude/Longitude not valid')
+        r.setdefault('Type Check', ''); r.setdefault('Type Note', '')
+        r['Type Check'] = r['Type Check'].lower()
+        if r['Type Check'] and r['Type Check'] not in CHECKS:
+            bad.append(f'row {i}: Type Check must be blank, review or verified')
+        if r['Type Check'] and not r['Type Note']:
+            bad.append(f'row {i}: Type Note must say why when Type Check is set')
+        if r['Type Note'] and not r['Type Check']:
+            bad.append(f'row {i}: Type Note given but Type Check is blank')
         if r['Address'] and not town_of(r['Address']):
             bad.append(f'row {i}: Address must end with "City, ST 12345" so the town can be read')
         out.append(r)
@@ -170,8 +185,13 @@ def main():
     changes = []
     for k, rs in groups.items():
         f = rs[0]
-        new_plans = [{'homeType': r['Home Type'], 'line': r['Product Line'], 'plan': r['Plan Name'],
-                      'price': int(r['Base Price']), 'sqft': int(r['Square Footage']), 'source': r['Source']} for r in rs]
+        new_plans = []
+        for r in rs:
+            p = {'homeType': r['Home Type'], 'line': r['Product Line'], 'plan': r['Plan Name'],
+                 'price': int(r['Base Price']), 'sqft': int(r['Square Footage']), 'source': r['Source']}
+            if r['Type Check']:
+                p['typeCheck'], p['typeNote'] = r['Type Check'], r['Type Note']
+            new_plans.append(p)
         info = {'community': f['Community'], 'builder': f['Builder'], 'town': town_of(f['Address']),
                 'address': f['Address'], 'lat': round(float(f['Latitude']), 6), 'lon': round(float(f['Longitude']), 6)}
         c = by.get(k)
@@ -193,6 +213,11 @@ def main():
                 diff.append(f'    + {p["line"] + " · " if p["line"] else ""}{p["plan"]} ({p["homeType"]}) ${p["price"]:,} / {p["sqft"]:,} sf')
                 plan_add += 1
             else:
+                if 'typeCheck' not in p and o.get('typeCheck'):
+                    # keep an earlier review/verified mark when the new research doesn't set one
+                    p['typeCheck'], p['typeNote'] = o['typeCheck'], o['typeNote']
+                elif (o.get('typeCheck'), o.get('typeNote')) != (p.get('typeCheck'), p.get('typeNote')):
+                    diff.append(f'    ~ {p["plan"]}: home type ' + (f'marked {p["typeCheck"]} ({p["typeNote"]})' if p.get('typeCheck') else 'mark cleared'))
                 if o['price'] != p['price']:
                     diff.append(f'    ~ {p["plan"]}: price ${o["price"]:,} -> ${p["price"]:,}')
                 if o['sqft'] != p['sqft']:
