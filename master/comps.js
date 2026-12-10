@@ -2,6 +2,7 @@
 window.NC_MASTER = {
  "updated": "2026-12-09",
  "coverage": [
+  {"town": "East Durham (27703)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "East Raleigh (27604)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Garner", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "Knightdale", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
@@ -16,6 +17,102 @@ window.NC_MASTER = {
   {"town": "Wendell", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"}
  ],
  "communities": [
+  {"id": "brooks-mill-edge-series--kb-home", "community": "Brooks Mill Edge Series", "builder": "KB Home", "town": "Durham", "address": "2008 Oakdale Dr., Durham, NC 27703", "lat": 35.93688, "lon": -78.77834, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1155", "price": 270990, "sqft": 1155, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/brooks-mill-edge-series/plan-1155-modeled"},
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1359", "price": 288990, "sqft": 1359, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/brooks-mill-edge-series/plan-1359-modeled"},
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1601", "price": 306990, "sqft": 1601, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/brooks-mill-edge-series/plan-1601-modeled"}
+  ]},
+  {"id": "brooks-mill-reserve-series--kb-home", "community": "Brooks Mill Reserve Series", "builder": "KB Home", "town": "Durham", "address": "6201 Old Tavern Dr., Durham, NC 27703", "lat": 35.939315, "lon": -78.777554, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1566", "price": 349990, "sqft": 1566, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/brooks-mill-reserve-series/plan-1566-modeled"},
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1731", "price": 357990, "sqft": 1731, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/brooks-mill-reserve-series/plan-1731-modeled"},
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1741", "price": 360990, "sqft": 1741, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/brooks-mill-reserve-series/plan-1741"},
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1901", "price": 358990, "sqft": 1901, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/brooks-mill-reserve-series/plan-1901"},
+    {"homeType": "Townhome", "line": "", "plan": "Plan 1913", "price": 364990, "sqft": 1913, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/brooks-mill-reserve-series/plan-1913-modeled"}
+  ]},
+  {"id": "copper-run-south--d-r-horton", "community": "Copper Run South", "builder": "D.R. Horton", "town": "Durham", "address": "1808 Hinesley Drive, Durham, NC 27703", "lat": 35.94345, "lon": -78.83438, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Townhome", "line": "", "plan": "Denver", "price": 341490, "sqft": 1678, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/copper-run-south/floor-plans/1564"},
+    {"homeType": "Townhome", "line": "", "plan": "Lansing", "price": 340490, "sqft": 1699, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/copper-run-south/floor-plans/1698"},
+    {"homeType": "Townhome", "line": "", "plan": "Carson", "price": 348490, "sqft": 1763, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/copper-run-south/floor-plans/1760"}
+  ]},
+  {"id": "copper-run-south-single-family--d-r-horton", "community": "Copper Run South Single Family", "builder": "D.R. Horton", "town": "Durham", "address": "1808 Hinesley Drive, Durham, NC 27703", "lat": 35.94325, "lon": -78.83071, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "", "plan": "Cali", "price": 379990, "sqft": 1764, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/copper-run-south-single-family/floor-plans/1765"},
+    {"homeType": "Single-family", "line": "", "plan": "Penwell", "price": 394990, "sqft": 2175, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/copper-run-south-single-family/floor-plans/2164"},
+    {"homeType": "Single-family", "line": "", "plan": "Hayden", "price": 412990, "sqft": 2511, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/copper-run-south-single-family/floor-plans/2512"}
+  ]},
+  {"id": "everton--pulte", "community": "Everton", "builder": "Pulte", "town": "Durham", "address": "5909 Leesville Road, Durham, NC 27703", "lat": 35.940658, "lon": -78.786922, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Townhome", "line": "", "plan": "Mannford", "price": 389990, "sqft": 1896, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/everton-211408/mannford-698457"},
+    {"homeType": "Townhome", "line": "", "plan": "Broxton", "price": 329990, "sqft": 1900, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/everton-211408/broxton-698452"},
+    {"homeType": "Townhome", "line": "", "plan": "Crestwind", "price": 329990, "sqft": 1900, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/everton-211408/crestwind-698453"},
+    {"homeType": "Townhome", "line": "", "plan": "Stillwell", "price": 409990, "sqft": 2050, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/everton-211408/stillwell-698458"},
+    {"homeType": "Townhome", "line": "", "plan": "Cooper", "price": 408990, "sqft": 2060, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/everton-211408/cooper-698456"}
+  ]},
+  {"id": "mica-ridge--lennar", "community": "Mica Ridge", "builder": "Lennar", "town": "Durham", "address": "1003 Shiny Pearl Way, Durham, NC 27703", "lat": 35.959138, "lon": -78.8362, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "", "plan": "Somerset III", "price": 445990, "sqft": 2581, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/mica-ridge/somerset-iii"},
+    {"homeType": "Single-family", "line": "", "plan": "Winstead III", "price": 462990, "sqft": 2702, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/mica-ridge/winstead-iii"},
+    {"homeType": "Single-family", "line": "", "plan": "Nelson", "price": 454990, "sqft": 2907, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/mica-ridge/nelson"}
+  ]},
+  {"id": "shaw-ridge--lennar", "community": "Shaw Ridge", "builder": "Lennar", "town": "Durham", "address": "1509 Odette Way, Durham, NC 27703", "lat": 35.952888, "lon": -78.8006, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "", "plan": "Graham", "price": 519990, "sqft": 2922, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/shaw-ridge/graham"},
+    {"homeType": "Single-family", "line": "", "plan": "Dalton", "price": 529990, "sqft": 3007, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/shaw-ridge/dalton"},
+    {"homeType": "Single-family", "line": "", "plan": "Eastman III", "price": 549990, "sqft": 3163, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/shaw-ridge/eastman-iii"},
+    {"homeType": "Single-family", "line": "", "plan": "Galvani II", "price": 569990, "sqft": 3430, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/shaw-ridge/galvani-ii"},
+    {"homeType": "Single-family", "line": "", "plan": "Monaco II", "price": 593990, "sqft": 4034, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/shaw-ridge/monaco-ii"}
+  ]},
+  {"id": "solana--pulte", "community": "Solana", "builder": "Pulte", "town": "Durham", "address": "3108 Pelican Lane, Durham, NC 27703", "lat": 35.954943, "lon": -78.775083, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "", "plan": "Hayden", "price": 359990, "sqft": 1805, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/solana-211026/hayden-697498"},
+    {"homeType": "Single-family", "line": "", "plan": "Harris", "price": 424990, "sqft": 2052, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/solana-211026/harris-697478"},
+    {"homeType": "Single-family", "line": "", "plan": "Aspire", "price": 434990, "sqft": 2266, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/solana-211026/aspire-697475"},
+    {"homeType": "Single-family", "line": "", "plan": "Murray", "price": 444990, "sqft": 2350, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/solana-211026/murray-697479"},
+    {"homeType": "Single-family", "line": "", "plan": "Hampton", "price": 469990, "sqft": 2614, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/solana-211026/hampton-697476"},
+    {"homeType": "Single-family", "line": "", "plan": "Mitchell", "price": 494990, "sqft": 3018, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/solana-211026/mitchell-697477"},
+    {"homeType": "Townhome", "line": "", "plan": "Hemingway", "price": 314990, "sqft": 1558, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/solana-211026/hemingway-697474"},
+    {"homeType": "Townhome", "line": "", "plan": "Raritan", "price": 360990, "sqft": 1865, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/solana-211026/raritan-697473"},
+    {"homeType": "Townhome", "line": "", "plan": "Brookstream", "price": 361990, "sqft": 1872, "source": "https://www.pulte.com/homes/north-carolina/raleigh/durham/solana-211026/brookstream-697472"}
+  ]},
+  {"id": "stella-view--lennar", "community": "Stella View", "builder": "Lennar", "town": "Durham", "address": "1101 Cosmic Drive, Durham, NC 27703", "lat": 35.96396, "lon": -78.81216, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "Summit", "plan": "Mayflower III", "price": 449990, "sqft": 2472, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/stella-view/summit-collection"},
+    {"homeType": "Single-family", "line": "Summit", "plan": "Landrum III", "price": 459990, "sqft": 2619, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/stella-view/summit-collection"},
+    {"homeType": "Single-family", "line": "Summit", "plan": "Tryon III", "price": 489990, "sqft": 3037, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/stella-view/summit-collection"}
+  ]},
+  {"id": "sweetbrier--mungo-homes", "community": "Sweetbrier", "builder": "Mungo Homes", "town": "Durham", "address": "1675 Bowhall Drive, Durham, NC 27703", "lat": 35.954807, "lon": -78.775772, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "Vanguard", "plan": "Bowen", "price": 430000, "sqft": 1899, "source": "https://www.mungo.com/plan/sweetbrier/bowen"},
+    {"homeType": "Single-family", "line": "Vanguard", "plan": "Cameron", "price": 449000, "sqft": 2082, "source": "https://www.mungo.com/plan/sweetbrier/cameron"},
+    {"homeType": "Single-family", "line": "Vanguard", "plan": "Dabney", "price": 465000, "sqft": 2258, "source": "https://www.mungo.com/plan/sweetbrier/dabney"},
+    {"homeType": "Single-family", "line": "Vanguard", "plan": "Nantahala II", "price": 537000, "sqft": 2450, "source": "https://www.mungo.com/plan/sweetbrier/nantahala-ii"},
+    {"homeType": "Single-family", "line": "Vanguard", "plan": "Lacey", "price": 485000, "sqft": 2465, "source": "https://www.mungo.com/plan/sweetbrier/lacey"},
+    {"homeType": "Single-family", "line": "Vanguard", "plan": "Roanoke", "price": 565000, "sqft": 2708, "source": "https://www.mungo.com/plan/sweetbrier/roanoke"},
+    {"homeType": "Single-family", "line": "Vanguard", "plan": "Saluda II", "price": 577000, "sqft": 2807, "source": "https://www.mungo.com/plan/sweetbrier/saluda-ii"},
+    {"homeType": "Single-family", "line": "Vanguard", "plan": "Roland II", "price": 569000, "sqft": 2853, "source": "https://www.mungo.com/plan/sweetbrier/roland-ii"},
+    {"homeType": "Single-family", "line": "Vanguard", "plan": "Warwick II", "price": 593000, "sqft": 3295, "source": "https://www.mungo.com/plan/sweetbrier/warwick-ii"},
+    {"homeType": "Single-family", "line": "Vanguard", "plan": "Webster II", "price": 605000, "sqft": 3578, "source": "https://www.mungo.com/plan/sweetbrier/webster-ii"},
+    {"homeType": "Single-family", "line": "Vanguard", "plan": "Yates II", "price": 635000, "sqft": 4009, "source": "https://www.mungo.com/plan/sweetbrier/yates-ii"},
+    {"homeType": "Townhome", "line": "", "plan": "Foxglove", "price": 324000, "sqft": 1671, "source": "https://www.mungo.com/plan/sweetbrier/foxglove"},
+    {"homeType": "Townhome", "line": "", "plan": "Dahlia", "price": 323000, "sqft": 1672, "source": "https://www.mungo.com/plan/sweetbrier/dahlia"},
+    {"homeType": "Townhome", "line": "Vanguard Townhome", "plan": "Mandevilla", "price": 360000, "sqft": 1933, "source": "https://www.mungo.com/plan/sweetbrier/mandevilla"},
+    {"homeType": "Townhome", "line": "Vanguard Townhome", "plan": "Moonflower", "price": 362000, "sqft": 1968, "source": "https://www.mungo.com/plan/sweetbrier/moonflower"}
+  ]},
+  {"id": "the-courtyards-at-oak-grove--epcon-communities", "community": "The Courtyards at Oak Grove", "builder": "Epcon Communities", "town": "Durham", "address": "1104 Salford Court, Durham, NC 27703", "lat": 35.946578, "lon": -78.79404, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "", "plan": "Palazzo", "price": 565400, "sqft": 1520, "source": "https://www.epconcommunities.com/find-your-home/communities/north-carolina/raleighdurham/durham/durham/the-courtyards-at-oak-grove/home-plans/single-family--palazzo"},
+    {"homeType": "Single-family", "line": "", "plan": "Portico", "price": 591400, "sqft": 1769, "source": "https://www.epconcommunities.com/find-your-home/communities/north-carolina/raleighdurham/durham/durham/the-courtyards-at-oak-grove/home-plans/single-family--portico"},
+    {"homeType": "Single-family", "line": "", "plan": "Promenade", "price": 624400, "sqft": 2053, "source": "https://www.epconcommunities.com/find-your-home/communities/north-carolina/raleighdurham/durham/durham/the-courtyards-at-oak-grove/home-plans/single-family--promenade"},
+    {"homeType": "Townhome", "line": "", "plan": "Cambridge", "price": 503900, "sqft": 1785, "source": "https://www.epconcommunities.com/find-your-home/communities/north-carolina/raleighdurham/durham/durham/the-courtyards-at-oak-grove/home-plans/townhome--cambridge"},
+    {"homeType": "Townhome", "line": "", "plan": "Oxford", "price": 471900, "sqft": 1853, "source": "https://www.epconcommunities.com/find-your-home/communities/north-carolina/raleighdurham/durham/durham/the-courtyards-at-oak-grove/home-plans/townhome--oxford"},
+    {"homeType": "Townhome", "line": "Carriage", "plan": "Gladstone", "price": 436400, "sqft": 1347, "source": "https://www.epconcommunities.com/find-your-home/communities/north-carolina/raleighdurham/durham/durham/the-courtyards-at-oak-grove/home-plans/carriage--gladstone"},
+    {"homeType": "Townhome", "line": "Carriage", "plan": "Rockaway", "price": 439400, "sqft": 1402, "source": "https://www.epconcommunities.com/find-your-home/communities/north-carolina/raleighdurham/durham/durham/the-courtyards-at-oak-grove/home-plans/carriage--rockaway"}
+  ]},
+  {"id": "triple-crown--lennar", "community": "Triple Crown", "builder": "Lennar", "town": "Durham", "address": "2001 English Saddle Lane, Durham, NC 27703", "lat": 35.97719, "lon": -78.77592, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "Hanover", "plan": "Chadwick", "price": 392990, "sqft": 1924, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/hanover-collection"},
+    {"homeType": "Single-family", "line": "Hanover", "plan": "Oakley II", "price": 395990, "sqft": 1995, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/hanover-collection"},
+    {"homeType": "Single-family", "line": "Hanover", "plan": "Davidson", "price": 409990, "sqft": 2134, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/hanover-collection"},
+    {"homeType": "Single-family", "line": "Hanover", "plan": "Spencer", "price": 419990, "sqft": 2375, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/hanover-collection"},
+    {"homeType": "Single-family", "line": "Summit", "plan": "Mayflower III", "price": 457990, "sqft": 2472, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/summit-collection"},
+    {"homeType": "Single-family", "line": "Summit", "plan": "Tryon III", "price": 497990, "sqft": 3037, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/summit-collection"}
+  ]},
+  {"id": "wesley-downs--lennar", "community": "Wesley Downs", "builder": "Lennar", "town": "Durham", "address": "3009 Allamore Drive, Durham, NC 27703", "lat": 35.966867, "lon": -78.820139, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "Hanover", "plan": "Chadwick", "price": 390990, "sqft": 1924, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/wesley-downs/hanover-collection"},
+    {"homeType": "Single-family", "line": "Hanover", "plan": "Davidson", "price": 408990, "sqft": 2132, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/wesley-downs/hanover-collection"},
+    {"homeType": "Single-family", "line": "Hanover", "plan": "Spencer", "price": 422990, "sqft": 2375, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/wesley-downs/hanover-collection"}
+  ]},
   {"id": "cambria--pulte-homes", "community": "Cambria", "builder": "Pulte Homes", "town": "Garner", "address": "2425 New Bethel Church Road, Garner, NC 27529", "lat": 35.648424, "lon": -78.573981, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Single-family", "line": "Cottage", "plan": "Bedrock", "price": 399990, "sqft": 1876, "source": "https://www.pulte.com/homes/north-carolina/raleigh/garner/cambria-211290/bedrock-700114"},
     {"homeType": "Single-family", "line": "Reserve", "plan": "Harris", "price": 394990, "sqft": 2052, "source": "https://www.pulte.com/homes/north-carolina/raleigh/garner/cambria-211290/harris-700110"},
