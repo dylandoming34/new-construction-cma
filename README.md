@@ -52,6 +52,8 @@ Every plan's home type is checked against clues on the builder's own pages:
 wording (townhome, attached, end unit…), the builder's own home type data, plan
 width, whether the community sells only one home type, and, when those aren't
 enough, the elevation image. **Auto-verified** means two or more clues agree;
+A plan that matches one a person verified (same builder, plan name and product line,
+square footage within 50 sf) gets that as one more clue, from the builder plan library.
 **Image-verified** means the elevation image is the only clue, it clearly shows the
 type, and every plan in that community is the same type;
 **Needs review** means the clues disagree or there were fewer than two; **Verified**

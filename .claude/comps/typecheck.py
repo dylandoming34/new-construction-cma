@@ -15,6 +15,10 @@ Standard library only.
   typecheck.py master <clues.csv> [--dry-run]
       The same check for every active plan in master/comps.js.
 
+  typecheck.py library <research.csv>
+      List the plans in a research CSV that match the builder plan library (below), so a
+      sweep can skip the elevation image for plans that already have two agreeing clues.
+
   typecheck.py verify --community "Name" --builder "Builder" [--plan "Plan" ...]
                       --note "who confirmed it, how and when" [--type Townhome|Single-family] [--dry-run]
       Mark plans in the master "verified" because a person confirmed the home type (all of the
@@ -39,6 +43,15 @@ Clues CSV header (one row per clue):
                fewer than two or disagree.
   Points To is Single-family or Townhome. Detail quotes the page; Source is its URL.
 
+  One more kind of clue is added by this script, never written in the clues CSV:
+    library    the builder plan library: a plan a person marked "verified" in the master,
+               from the same builder (Pulte and Pulte Homes are one builder), with the same
+               plan name, the same product line (series) and square footage within 50 sf.
+               A plan of the same name in a different product line is not a match: builders
+               such as Pulte sell one plan name in both townhome and single-family series.
+               It counts as one clue toward the verified plan's home type; a match that
+               disagrees with the plan's other clues sends it to review.
+
 Rules:
 - Each kind of clue counts once per plan.
 - Two or more kinds agree and none disagree: "auto" (shown as Auto-verified), with the clues
@@ -48,8 +61,11 @@ Rules:
   home type, and every plan in that community is recorded as that same type.
 - Clues disagree, or fewer than two otherwise: "review" (Needs review) with the reason. Home
   Type is left as it is.
-- A plan name a builder sells as different home types in different communities is flagged
-  for review in each of them.
+- A plan name a builder sells as different home types in the same product line is flagged
+  for review in each community. The same name in different product lines (Pulte's Townes and
+  Reserve series) is listed in the report but not flagged.
+- Builder plan library: a match with a verified plan (same builder, name and product line,
+  square footage within 50 sf) is one clue; see "library" above.
 - "verified" marks (a person confirmed the type) are never changed.
 """
 import argparse, collections, csv, datetime, html, os, re, sys
@@ -57,10 +73,13 @@ import argparse, collections, csv, datetime, html, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from merge import load_master, write_master, norm, key, TYPES, HEAD, OPT  # noqa: E402
 
-CLUES = ['wording', 'data', 'width', 'community', 'image']
+CLUES = ['wording', 'data', 'width', 'community', 'image']   # kinds a clues CSV may record
+ORDER = ['library'] + CLUES
+LIB_SF = 50   # square footage tolerance for a plan library match
 CLUE_HEAD = ['Community', 'Builder', 'Plan Name', 'Clue', 'Points To', 'Detail', 'Source']
 LABEL = {'wording': 'page wording', 'data': 'structured data', 'width': 'plan width',
-         'community': 'one-type community', 'image': 'elevation image'}
+         'community': 'one-type community', 'image': 'elevation image',
+         'library': 'builder plan library'}
 
 
 def builder_family(b):
@@ -96,7 +115,7 @@ def decide(plan_type, clues):
     for c in clues:
         kinds[c['Points To']].setdefault(c['Clue'], c['Detail'])
     def lst(t):
-        return '; '.join(f'{LABEL[k]}: {d}' for k, d in sorted(kinds[t].items(), key=lambda x: CLUES.index(x[0])))
+        return '; '.join(f'{LABEL[k]}: {d}' for k, d in sorted(kinds[t].items(), key=lambda x: ORDER.index(x[0])))
     types = [t for t in TYPES if kinds[t]]
     if len(types) == 2:
         return 'review', ('Clues disagree. ' + ' | '.join(f'{t}: {lst(t)}' for t in types)
@@ -112,17 +131,61 @@ def decide(plan_type, clues):
     return 'auto', f'Corrected from {plan_type.lower()} to {t.lower()}. {t}: {lst(t)}.', t
 
 
-def run(plans, clues, group=None):
-    """plans: list of dicts with community, builder, plan, homeType, typeCheck, typeNote.
+def library(extra=()):
+    """The builder plan library: every plan a person marked verified, in the master's active
+    communities plus any given plans. Key: (builder family, plan name, product line)."""
+    lib = collections.defaultdict(list)
+    seen = set()
+    rows = []
+    for c in load_master()['communities']:
+        if c['status'] != 'active':
+            continue
+        for p in c['plans']:
+            rows.append({'community': c['community'], 'builder': c['builder'], 'plan': p['plan'], 'line': p.get('line', ''),
+                         'sqft': p['sqft'], 'homeType': p['homeType'], 'typeCheck': p.get('typeCheck', '')})
+    for p in list(rows) + list(extra):
+        if p.get('typeCheck') != 'verified':
+            continue
+        k = (key(p['community'], p['builder']), norm(p['plan']))
+        if k in seen:
+            continue
+        seen.add(k)
+        lib[(builder_family(p['builder']), norm(p['plan']), norm(p.get('line', '')))].append(p)
+    return lib
+
+
+def lib_matches(p, lib):
+    out = []
+    for v in lib.get((builder_family(p['builder']), norm(p['plan']), norm(p.get('line', ''))), []):
+        if key(v['community'], v['builder']) == key(p['community'], p['builder']):
+            continue   # itself, or another plan of the same name in the same community
+        try:
+            if abs(int(v['sqft']) - int(p['sqft'])) <= LIB_SF:
+                out.append(v)
+        except (TypeError, ValueError):
+            pass
+    return out
+
+
+def lib_clues(p, lib):
+    return [{'Clue': 'library', 'Points To': v['homeType'],
+             'Detail': (f'matches the verified {v["plan"]} at {v["community"]} ({v["builder"]}'
+                        + (f', {v["line"]}' if v.get('line') else '') + f', {int(v["sqft"]):,} sf), a {v["homeType"].lower()}'),
+             'Source': ''} for v in lib_matches(p, lib)]
+
+
+def run(plans, clues, group=None, lib=None):
+    """plans: list of dicts with community, builder, plan, line, sqft, homeType, typeCheck, typeNote.
     group(p) gives the community a plan belongs to. Updates plans in place; returns a report."""
     group = group or (lambda p: key(p['community'], p['builder']))
+    lib = library(plans) if lib is None else lib
     rep = collections.Counter(); corrected, missing = [], []
     kinds_of = {}
     for p in plans:
         if p.get('typeCheck') == 'verified':
             rep['verified'] += 1
             continue
-        cl = clues.get((key(p['community'], p['builder']), norm(p['plan'])), [])
+        cl = clues.get((key(p['community'], p['builder']), norm(p['plan'])), []) + lib_clues(p, lib)
         if not cl:
             missing.append(p)
         chk, note, new = decide(p['homeType'], cl)
@@ -141,7 +204,8 @@ def run(plans, clues, group=None):
             img = next(c['Detail'] for c in clues.get((key(p['community'], p['builder']), norm(p['plan'])), []) if c['Clue'] == 'image')
             p['typeCheck'] = 'image'
             p['typeNote'] = f'{p["homeType"]}: {img}; every plan in this community is recorded as {p["homeType"].lower()}.'
-    # the same plan name sold as different home types by one builder
+    # the same plan name sold as different home types by one builder: review when it is the same
+    # product line; across different lines (Pulte's Townes vs. Reserve) it is only reported
     groups = collections.defaultdict(list)
     for p in plans:
         groups[(builder_family(p['builder']), norm(p['plan']))].append(p)
@@ -150,6 +214,8 @@ def run(plans, clues, group=None):
         if len({p['homeType'] for p in g}) > 1:
             conflicts.append(g)
             for p in g:
+                if len({o['homeType'] for o in g if norm(o.get('line', '')) == norm(p.get('line', ''))}) < 2:
+                    continue
                 others = '; '.join(f'{o["homeType"].lower()} at {o["community"]}' for o in g if o is not p)
                 if p.get('typeCheck') != 'verified':
                     p['typeCheck'] = 'review'
@@ -167,9 +233,10 @@ def report(rep, corrected, conflicts, missing):
         for p, old, new, note in corrected:
             print(f'  {p["community"]} ({p["builder"]}) {p["plan"]}: {old} -> {new}. {note}')
     if conflicts:
-        print('Same plan name, different home types:')
+        print('Same plan name, different home types (review only when the product line is the same too):')
         for g in conflicts:
-            print('  ' + g[0]['plan'] + ': ' + '; '.join(f'{p["homeType"]} at {p["community"]} ({p["builder"]})' for p in g))
+            print('  ' + g[0]['plan'] + ': ' + '; '.join(f'{p["homeType"]} at {p["community"]} ({p["builder"]}'
+                                                       + (f', {p["line"]}' if p.get('line') else '') + ')' for p in g))
     if missing:
         print(f'No clues recorded for {len(missing)} plans (marked Needs review).')
 
@@ -201,7 +268,7 @@ def cmd_csv(a):
         sys.exit('Not a research CSV (header must be the merge.py header).')
     if head == HEAD:
         rows = [head + OPT] + [r + ['', ''] for r in rows[1:]]
-    plans = [{'community': r[0], 'builder': r[1], 'homeType': r[2], 'plan': r[4],
+    plans = [{'community': r[0], 'builder': r[1], 'homeType': r[2], 'line': r[3], 'plan': r[4], 'sqft': r[6],
               'typeCheck': r[11].lower(), 'typeNote': r[12], '_r': r} for r in rows[1:]]
     out = run(plans, read_clues(a.clues), group=lambda p: key(p['community'], p['builder']))
     for p in plans:
@@ -222,7 +289,7 @@ def cmd_master(a):
             continue
         for p in c['plans']:
             plans.append({'community': c['community'], 'builder': c['builder'], 'homeType': p['homeType'],
-                          'plan': p['plan'], 'typeCheck': p.get('typeCheck', ''), 'typeNote': p.get('typeNote', ''), '_p': p})
+                          'plan': p['plan'], 'line': p.get('line', ''), 'sqft': p['sqft'], 'typeCheck': p.get('typeCheck', ''), 'typeNote': p.get('typeNote', ''), '_p': p})
     before = {id(p): p['typeNote'] for p in plans}
     out = run(plans, read_clues(a.clues))
     for p in plans:
@@ -238,6 +305,20 @@ def cmd_master(a):
     m['updated'] = datetime.date.today().isoformat()
     write_master(m)
     print('Wrote master/comps.js')
+
+
+def cmd_library(a):
+    with open(a.csv, newline='', encoding='utf-8-sig') as f:
+        rows = list(csv.reader(f))
+    plans = [{'community': r[0], 'builder': r[1], 'homeType': r[2], 'line': r[3], 'plan': r[4], 'sqft': r[6],
+              'typeCheck': (r[11] if len(r) > 11 else '').lower()} for r in rows[1:]]
+    lib = library(plans); n = 0
+    for p in plans:
+        for c in lib_clues(p, lib):
+            n += 1
+            flag = '' if c['Points To'] == p['homeType'] else '   <-- DISAGREES with the recorded type'
+            print(f'{p["community"]} | {p["plan"]}: {c["Points To"]} ({c["Detail"]}){flag}')
+    print(f'{n} plan library matches. A plan with a match needs only one more agreeing clue; skip its image when it has one.')
 
 
 def cmd_verify(a):
@@ -275,6 +356,7 @@ def main():
     s.set_defaults(f=cmd_csv)
     s = sp.add_parser('master'); s.add_argument('clues'); s.add_argument('--dry-run', action='store_true')
     s.set_defaults(f=cmd_master)
+    s = sp.add_parser('library'); s.add_argument('csv'); s.set_defaults(f=cmd_library)
     s = sp.add_parser('verify'); s.add_argument('--community', required=True); s.add_argument('--builder', required=True)
     s.add_argument('--plan', action='append'); s.add_argument('--note', required=True); s.add_argument('--type', choices=TYPES)
     s.add_argument('--dry-run', action='store_true'); s.set_defaults(f=cmd_verify)
