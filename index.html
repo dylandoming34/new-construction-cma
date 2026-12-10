@@ -859,7 +859,7 @@ function renderSample(){
   if(!MASTER){$('dataMsg').innerHTML='<span class="err">The master comp data (master/comps.js) could not be loaded.</span> Communities you add or upload still work.';return}
   const grp=new Map();
   for(const c of MASTER.coverage||[]){const ht=(c.homeTypes||[]).length>=2?'':', '+(c.homeTypes||[]).map(t=>t.toLowerCase()).join(', ')+' only';
-    const k=`${c.full?'full sweep':'partial'}${ht}, ${fmtDate(c.date)}`;if(!grp.has(k))grp.set(k,[]);grp.get(k).push(c.town)}
+    const k=c.noneFound?`checked, none found, ${fmtDate(c.date)}`:`${c.full?'full sweep':'partial'}${ht}, ${fmtDate(c.date)}`;if(!grp.has(k))grp.set(k,[]);grp.get(k).push(c.town)}
   $('dataMsg').textContent=`Comp data updated ${fmtDate(MASTER.updated)} · Coverage: ${grp.size?[...grp].map(([k,t])=>`${t.join(', ')} (${k})`).join('; '):'none yet'}`;
 }
 function refreshAll(){renderSite();renderTable();renderMap();renderOutputs();renderSample()}

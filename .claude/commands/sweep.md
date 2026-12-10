@@ -74,6 +74,7 @@ Arguments: `$ARGUMENTS`
    - Prices and sq ft are whole numbers with no `$` or commas.
    - Quote fields that contain commas.
    - One row per plan, active plans only.
+   - If nothing in the area qualifies, write the header row only. The merge still runs and records the area in Coverage as "checked, none found" with the date (as long as the master has no active communities left there).
 
 5. **Dry run:**
    - Town: `python3 .claude/comps/merge.py data/<file>.csv --kind sweep --town "<Town>" --dry-run`

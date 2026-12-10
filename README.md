@@ -46,6 +46,8 @@ often, so check the builder's site (linked from each plan) before relying on a
 number. The site shows when the data was last updated and which towns are
 covered: a **full sweep** covers every active community in a town (single-family
 and townhome); **partial** coverage means only some communities were researched.
+**Checked, none found** means an area was swept and no community qualified (for
+example, only condos, 55+, coming-soon or unpriced communities).
 
 The master dataset starts with 27 single-family communities in Knightdale,
 Wendell, Garner, east Raleigh and Rolesville, researched December 9, 2026

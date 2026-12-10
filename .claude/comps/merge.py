@@ -22,6 +22,9 @@ Rules:
   the area as "<label> (<ZIP>)", for example "Southeast Raleigh (27610)", and every community
   in its CSV must have that ZIP in its address. /comps records each town it touched as partial
   coverage for that home type, unless that town was already swept.
+- A sweep CSV may have the header and no rows: the area was checked and nothing qualified.
+  When the area then has no active communities, coverage records it with "noneFound": true
+  (shown on the site as "checked, none found").
 - Every row is checked before anything is written. Problems stop the merge.
 """
 import argparse, csv, datetime, json, os, re, sys
@@ -82,13 +85,15 @@ def write_master(m):
     open(tmp, 'w', encoding='utf-8').write(text)
     os.replace(tmp, MASTER)
 
-def read_research(path):
+def read_research(path, allow_empty=False):
+    with open(path, newline='', encoding='utf-8-sig') as f:
+        header = next(csv.reader(f), None)
+    if [h.strip() for h in header or []] != HEAD:
+        sys.exit('Header must be exactly: ' + ','.join(HEAD))
     with open(path, newline='', encoding='utf-8-sig') as f:
         rows = list(csv.DictReader(f))
-    if not rows:
-        sys.exit('The research CSV has no rows.')
-    if list(rows[0].keys()) != HEAD:
-        sys.exit('Header must be exactly: ' + ','.join(HEAD))
+    if not rows and not allow_empty:
+        sys.exit('The research CSV has no rows. (A sweep may be empty, meaning: checked, none found.)')
     bad, out = [], []
     for i, r in enumerate(rows, 2):
         r = {k: (v or '').strip() for k, v in r.items()}
@@ -143,7 +148,7 @@ def main():
         sys.exit('--mark-inactive is only for sweeps')
     researched = set(TYPES) if a.kind == 'sweep' else {a.home_type}
 
-    rows = read_research(a.csv)
+    rows = read_research(a.csv, allow_empty=a.kind == 'sweep')
     if a.zip:
         out = sorted({f"{r['Community']} ({zip_of(r['Address']) or 'no ZIP'})" for r in rows if zip_of(r['Address']) != a.zip})
         if out:
@@ -225,7 +230,11 @@ def main():
     # coverage
     cov = {norm(x['town']): x for x in m['coverage']}
     if a.kind == 'sweep':
+        inside = (lambda c: zip_of(c.get('address')) == a.zip) if a.zip else (lambda c: norm(c.get('town')) == norm(a.town))
+        none_found = not any(inside(c) and c.get('status') == 'active' for c in m['communities'])
         cov[norm(area)] = {'town': area, 'full': True, 'homeTypes': TYPES, 'date': a.date}
+        if none_found:
+            cov[norm(area)]['noneFound'] = True
     else:
         for c in list(added_c) + updated_c + unchanged_c:
             t = c.get('town')
@@ -243,7 +252,6 @@ def main():
     missing = []
     if a.kind == 'sweep':
         done = set(groups) | {key(c['community'], c['builder']) for c in inactive}
-        inside = (lambda c: zip_of(c.get('address')) == a.zip) if a.zip else (lambda c: norm(c.get('town')) == norm(a.town))
         missing = [c for c in m['communities'] if inside(c)
                    and c.get('status') == 'active' and key(c['community'], c['builder']) not in done]
 
@@ -260,6 +268,8 @@ def main():
         print(f'Marked inactive: {len(inactive)}')
         for c in inactive:
             print(f'  x {c["community"]} ({c["builder"]}): {c["inactiveReason"]}')
+    if a.kind == 'sweep' and none_found:
+        print(f'Coverage: {area} recorded as checked, none found')
     print(f'Plans: {len(rows)} in research CSV, {plan_add} new, {plan_rm} removed')
     if missing:
         print('NOT IN THIS SWEEP (still active, not rechecked; check the builder site, then rerun with '
