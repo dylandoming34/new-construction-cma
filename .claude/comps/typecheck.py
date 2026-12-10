@@ -12,8 +12,10 @@ Standard library only.
       them if missing), correcting Home Type where the clues clearly say so. Run it before
       merge.py.
 
-  typecheck.py master <clues.csv> [--dry-run]
-      The same check for every active plan in master/comps.js.
+  typecheck.py master <clues.csv> [--only-review] [--dry-run]
+      The same check for every active plan in master/comps.js. With --only-review, only plans
+      marked Needs review (or not yet checked) are rechecked; every other mark is kept. The
+      clues file must then hold all clues for those plans, old and new.
 
   typecheck.py library <research.csv>
       List the plans in a research CSV that match the builder plan library (below), so a
@@ -41,12 +43,17 @@ Clues CSV header (one row per clue):
     image      the plan's elevation image shows attached units in a row (Townhome) or a
                standalone house (Single-family). Only gathered when the other clues are
                fewer than two or disagree.
+    aggregator an aggregator listing (Jome, NewHomeSource, Zillow) gives the plan's home type.
+               A supporting clue only: it never confirms a plan on its own (an aggregator plus
+               one builder-site clue is two agreeing clues), and aggregators are never a price
+               source.
   Points To is Single-family or Townhome. Detail quotes the page; Source is its URL.
 
   One more kind of clue is added by this script, never written in the clues CSV:
     library    the builder plan library: a plan marked "verified" (by a person) or "auto"
                (Auto-verified) in the master as stored before this run, from the same builder (Pulte and Pulte Homes are one builder), with the same
-               plan name, the same product line (series) and square footage within 50 sf.
+               plan name, the same product line (series) and square footage within 50 sf. A
+               product line left blank on either side (not recorded) matches any line.
                A plan of the same name in a different product line is not a match: builders
                such as Pulte sell one plan name in both townhome and single-family series.
                It counts as one clue toward the matched plan's home type; a match that
@@ -73,14 +80,14 @@ import argparse, collections, csv, datetime, html, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from merge import load_master, write_master, norm, key, TYPES, HEAD, OPT  # noqa: E402
 
-CLUES = ['wording', 'data', 'width', 'community', 'image']   # kinds a clues CSV may record
+CLUES = ['wording', 'data', 'width', 'community', 'image', 'aggregator']   # kinds a clues CSV may record
 ORDER = ['library'] + CLUES
 LIB_SF = 50   # square footage tolerance for a plan library match
 LIB_MARKS = {'verified': 'verified', 'auto': 'auto-verified'}   # marks that seed the library
 CLUE_HEAD = ['Community', 'Builder', 'Plan Name', 'Clue', 'Points To', 'Detail', 'Source']
 LABEL = {'wording': 'page wording', 'data': 'structured data', 'width': 'plan width',
          'community': 'one-type community', 'image': 'elevation image',
-         'library': 'builder plan library'}
+         'library': 'builder plan library', 'aggregator': 'aggregator listing'}
 
 
 def builder_family(b):
@@ -130,6 +137,9 @@ def decide(plan_type, clues):
     if not types:
         return 'review', f'No home-type clue found on the builder\'s pages. Recorded as {plan_type.lower()}.', plan_type
     t = types[0]
+    if set(kinds[t]) == {'aggregator'}:
+        return 'review', (f'Only an aggregator listing ({lst(t)}), pointing to {t.lower()}; an aggregator '
+                          f'never confirms a home type on its own. Recorded as {plan_type.lower()}.'), plan_type
     if len(kinds[t]) < 2:
         return 'review', (f'Only one clue ({lst(t)}), pointing to {t.lower()}. '
                           f'Recorded as {plan_type.lower()}.'), plan_type
@@ -169,8 +179,12 @@ def line_norm(line):
 
 
 def lib_matches(p, lib):
+    """Same builder, plan name and product line, square footage within LIB_SF. A blank product line
+    (not recorded) matches any line; two different recorded lines never match."""
     out = []
-    for v in lib.get((builder_family(p['builder']), norm(p['plan']), line_norm(p.get('line', ''))), []):
+    fam, name, ln = builder_family(p['builder']), norm(p['plan']), line_norm(p.get('line', ''))
+    cands = [v for (f, n, l), vs in lib.items() if f == fam and n == name and (l == ln or not l or not ln) for v in vs]
+    for v in cands:
         if key(v['community'], v['builder']) == key(p['community'], p['builder']):
             continue   # itself, or another plan of the same name in the same community
         try:
@@ -315,7 +329,16 @@ def cmd_master(a):
             plans.append({'community': c['community'], 'builder': c['builder'], 'homeType': p['homeType'],
                           'plan': p['plan'], 'line': p.get('line', ''), 'sqft': p['sqft'], 'typeCheck': p.get('typeCheck', ''), 'typeNote': p.get('typeNote', ''), '_p': p})
     before = {id(p): p['typeNote'] for p in plans}
+    keep = {id(p): (p['homeType'], p['typeCheck'], p['typeNote']) for p in plans
+            if a.only_review and p['typeCheck'] not in ('review', '')}
     out = run(plans, read_clues(a.clues))
+    for p in plans:   # --only-review: every plan that wasn't in review keeps its mark
+        if id(p) in keep:
+            p['homeType'], p['typeCheck'], p['typeNote'] = keep[id(p)]
+    if a.only_review:
+        rep = collections.Counter(p['typeCheck'] for p in plans)
+        out = (collections.Counter({**rep, 'verified': rep['verified']}),) + out[1:]
+        out = (out[0], [c for c in out[1] if id(c[0]) not in keep], out[2], [m for m in out[3] if id(m) not in keep])
     for p in plans:
         # keep the record of an earlier correction when the check still agrees
         old = before[id(p)] or ''
@@ -379,6 +402,7 @@ def main():
     s = sp.add_parser('csv'); s.add_argument('csv'); s.add_argument('clues'); s.add_argument('--dry-run', action='store_true')
     s.set_defaults(f=cmd_csv)
     s = sp.add_parser('master'); s.add_argument('clues'); s.add_argument('--dry-run', action='store_true')
+    s.add_argument('--only-review', action='store_true')
     s.set_defaults(f=cmd_master)
     s = sp.add_parser('library'); s.add_argument('csv'); s.set_defaults(f=cmd_library)
     s = sp.add_parser('verify'); s.add_argument('--community', required=True); s.add_argument('--builder', required=True)

@@ -61,7 +61,9 @@ wording (townhome, attached, end unit…), the builder's own home type data, pla
 width, whether the community sells only one home type, and, when those aren't
 enough, the elevation image. **Auto-verified** means two or more clues agree;
 A plan that matches a Verified or Auto-verified one (same builder, plan name and product line,
-square footage within 50 sf) gets that as one more clue, from the builder plan library.
+square footage within 50 sf; a product line not recorded on either side matches any line) gets
+that as one more clue, from the builder plan library. An aggregator listing (Jome, NewHomeSource,
+Zillow) can be one supporting clue, never the only one, and is never used for prices.
 **Image-verified** means the elevation image is the only clue, it clearly shows the
 type, and every plan in that community is the same type;
 **Needs review** means the clues disagree or there were fewer than two; **Verified**
