@@ -782,21 +782,24 @@ function colMap(h){const n=h.map(x=>x.toLowerCase().replace(/[^a-z]/g,''));const
   if(m.sqft<0)m.sqft=find('sf');
   return ['community','plan','price','sqft'].filter(k=>m[k]>=0).length>=3?m:null}
 $('csv').onchange=async e=>{const file=e.target.files[0];if(!file)return;
-  try{const rows=parseCSV(await file.text());if(!rows.length)throw new Error('The file is empty.');
+  try{await importCSV(await file.text(),file.name,$('replace').checked)}
+  catch(err){$('msg').textContent='Could not read that CSV: '+err.message}
+  e.target.value=''};
+async function importCSV(text,name,replace){
+  {const rows=parseCSV(text);if(!rows.length)throw new Error('The file is empty.');
     let m=colMap(rows[0]),data=rows.slice(1);
     if(!m){m={community:0,builder:1,plan:2,price:3,sqft:4,address:5,source:6,homeType:-1,line:-1,lat:-1,lon:-1};data=rows}
     const g=(r,k)=>m[k]>=0?(r[m[k]]??'').trim():'';
     const add=data.map(r=>{const p=num(g(r,'price')),s=num(g(r,'sqft'));return {community:g(r,'community'),builder:g(r,'builder'),homeType:normHT(g(r,'homeType')),line:g(r,'line'),plan:g(r,'plan'),price:isFinite(p)?p:'',sqft:isFinite(s)?s:'',address:g(r,'address'),source:g(r,'source')}});
-    if($('replace').checked){S.locs={};over={};expanded.clear();S.dflt=false}
+    if(replace){S.locs={};over={};expanded.clear();S.dflt=false}
     data.forEach((r,i)=>{const la=num(g(r,'lat')),lo=num(g(r,'lon')),c=add[i];if(isFinite(la)&&isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180&&c.community)S.locs[ckey(c)]={lat:la,lon:lo,q:norm(c.address),label:'Coordinates from CSV',src:'coords',status:'ok'}});
-    S.comps=$('replace').checked?add:S.comps.concat(add);
+    S.comps=replace?add:S.comps.concat(add);
     for(const c of S.comps)if(!String(c.address||'').trim()){const a=commAddress(ckey(c));if(a)c.address=a}
     const bad=add.filter(r=>!valid(r)).length,noAddr=new Set(add.filter(r=>!r.address).map(ckey)).size,nc=new Set(add.map(ckey)).size;
     fitNext=true;save();refreshAll();
-    $('msg').textContent=`Loaded ${plural(add.length,'plan')} in ${plural(nc,'community','communities')} from ${file.name}${$('replace').checked?' (replaced existing)':''}.${bad?` ${bad} row${bad===1?' is':'s are'} missing a price or square footage.`:''}${noAddr?` ${noAddr} communit${noAddr===1?'y has':'ies have'} no address.`:''}`;
+    $('msg').textContent=`Loaded ${plural(add.length,'plan')} in ${plural(nc,'community','communities')} from ${name}${replace?' (replaced existing)':''}.${bad?` ${bad} row${bad===1?' is':'s are'} missing a price or square footage.`:''}${noAddr?` ${noAddr} communit${noAddr===1?'y has':'ies have'} no address.`:''}`;
     await ensureLocs()}
-  catch(err){$('msg').textContent='Could not read that CSV: '+err.message}
-  e.target.value=''};
+}
 
 function renderSample(){const n=[];
   if(S.dflt)n.push(`Comps: builder base prices as published on each builder's website, collected ${DATA_DATE}. Single-family only; quick move-in homes and townhomes left out.`);
@@ -804,6 +807,20 @@ function renderSample(){const n=[];
   $('sampleNote').innerHTML=n.join(' ')}
 function refreshAll(){renderSite();renderTable();renderMap();renderOutputs();renderSample()}
 syncSeg();renderSubj();refreshAll();ensureLocs();
+/* local hand-off from the /comps research command: ?load=data/<file>.csv&site=<address>&lat=&lon=&ht=Townhome
+   reads a CSV from this same site's data folder only; asks before replacing anything */
+(async()=>{const P=new URLSearchParams(location.search),f=P.get('load');if(!f)return;
+  history.replaceState(null,'',location.pathname);
+  if(!/^data\/[\w.-]+\.csv$/.test(f)){$('msg').textContent='Ignored ?load: only CSV files in the data folder can be loaded.';return}
+  const site=(P.get('site')||'').trim(),lat=num(P.get('lat')),lon=num(P.get('lon')),ht=P.get('ht')?normHT(P.get('ht')):null;
+  if(!confirm(`Replace all current comps with ${f.slice(5)}${site?` and set the subject site to “${site}”`:''}? Your subject plans are kept.`))return;
+  try{const r=await fetch(f,{cache:'no-store'});if(!r.ok)throw new Error(`the file could not be opened (${r.status}).`);
+    if(ht){S.subjInfo.homeType=ht;htf=ht;syncSeg();renderSubj()}
+    if(site){S.site.address=site;if(isFinite(lat)&&isFinite(lon))setSite(lat,lon,site,'coords');else locateSite(site)}
+    await importCSV(await r.text(),f.slice(5),true);
+    document.getElementById('ctable').scrollIntoView({block:'start'});
+  }catch(err){$('msg').textContent='Could not load '+f+': '+err.message}
+})();
 }
 </script>
 </body>
