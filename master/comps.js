@@ -2,6 +2,7 @@
 window.NC_MASTER = {
  "updated": "2026-12-09",
  "coverage": [
+  {"town": "East Raleigh (27604)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Garner", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "Knightdale", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "North Raleigh (27614)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09", "noneFound": true},
@@ -137,7 +138,10 @@ window.NC_MASTER = {
     {"homeType": "Single-family", "line": "Archetype", "plan": "Storyteller", "price": 346000, "sqft": 1589, "source": "https://garmanhomes.com/new-homes/nc/raleigh/allen-park/floorplan/storyteller"},
     {"homeType": "Single-family", "line": "Archetype", "plan": "Creator", "price": 347000, "sqft": 1653, "source": "https://garmanhomes.com/new-homes/nc/raleigh/allen-park/floorplan/creator"},
     {"homeType": "Single-family", "line": "Archetype", "plan": "Magician", "price": 356000, "sqft": 1840, "source": "https://garmanhomes.com/new-homes/nc/raleigh/allen-park/floorplan/magician"},
-    {"homeType": "Single-family", "line": "Archetype", "plan": "Hero", "price": 360000, "sqft": 1895, "source": "https://garmanhomes.com/new-homes/nc/raleigh/allen-park/floorplan/hero"}
+    {"homeType": "Single-family", "line": "Archetype", "plan": "Hero", "price": 360000, "sqft": 1895, "source": "https://garmanhomes.com/new-homes/nc/raleigh/allen-park/floorplan/hero"},
+    {"homeType": "Townhome", "line": "Duets", "plan": "I Got Chills", "price": 359500, "sqft": 1978, "source": "https://garmanhomes.com/new-homes/nc/raleigh/allen-park/floorplan/i-got-chills"},
+    {"homeType": "Townhome", "line": "Duets", "plan": "Someway Somehow", "price": 352500, "sqft": 2059, "source": "https://garmanhomes.com/new-homes/nc/raleigh/allen-park/floorplan/someway-somehow"},
+    {"homeType": "Townhome", "line": "Venues", "plan": "Bluebird", "price": 378500, "sqft": 2402, "source": "https://garmanhomes.com/new-homes/nc/raleigh/allen-park/floorplan/bluebird"}
   ]},
   {"id": "allen-park-ryan-homes--ryan-homes", "community": "Allen Park (Ryan Homes)", "builder": "Ryan Homes", "town": "Raleigh", "address": "888 Nichols View Court, Raleigh, NC 27604", "lat": 35.824536, "lon": -78.512876, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Single-family", "line": "", "plan": "Columbia", "price": 434990, "sqft": 2423, "source": "https://www.ryanhomes.com/new-homes/communities/10222120152849/north-carolina/raleigh/allen-park"},
@@ -155,12 +159,17 @@ window.NC_MASTER = {
     {"homeType": "Townhome", "line": "", "plan": "Plan 1471", "price": 272990, "sqft": 1471, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/biltmore/plan-1471"}
   ]},
   {"id": "blue-run--caruso-homes", "community": "Blue Run", "builder": "Caruso Homes", "town": "Raleigh", "address": "7193 Blue Run Lane, Raleigh, NC 27604", "lat": 35.83842, "lon": -78.52001, "status": "active", "lastChecked": "2026-12-09", "plans": [
-    {"homeType": "Single-family", "line": "", "plan": "Tillery", "price": 439900, "sqft": 1967, "source": "https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/18154/"},
-    {"homeType": "Single-family", "line": "", "plan": "Badin", "price": 439900, "sqft": 2215, "source": "https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/18154/"},
-    {"homeType": "Single-family", "line": "", "plan": "Fontana", "price": 459900, "sqft": 2658, "source": "https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/18154/"},
-    {"homeType": "Single-family", "line": "", "plan": "Wylie", "price": 484900, "sqft": 2953, "source": "https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/18154/"},
-    {"homeType": "Single-family", "line": "", "plan": "Jordan", "price": 509900, "sqft": 3238, "source": "https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/18154/"},
-    {"homeType": "Single-family", "line": "", "plan": "Lure", "price": 530000, "sqft": 3518, "source": "https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/18154/"}
+    {"homeType": "Single-family", "line": "", "plan": "Tillery", "price": 439900, "sqft": 1967, "source": "https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/tillery/255039/"},
+    {"homeType": "Single-family", "line": "", "plan": "Badin", "price": 439900, "sqft": 2215, "source": "https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/badin/244034/"},
+    {"homeType": "Single-family", "line": "", "plan": "Fontana", "price": 459900, "sqft": 2658, "source": "https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/fontana/236356/"},
+    {"homeType": "Single-family", "line": "", "plan": "Wylie", "price": 484900, "sqft": 2953, "source": "https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/wylie/236355/"},
+    {"homeType": "Single-family", "line": "", "plan": "Jordan", "price": 509900, "sqft": 3238, "source": "https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/jordan/236354/"},
+    {"homeType": "Single-family", "line": "", "plan": "Lure", "price": 530000, "sqft": 3518, "source": "https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/lure/236530/"}
+  ]},
+  {"id": "chapel-townes--d-r-horton", "community": "Chapel Townes", "builder": "D.R. Horton", "town": "Raleigh", "address": "5201 Chapel Townes Way, Raleigh, NC 27604", "lat": 35.83892, "lon": -78.51648, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Townhome", "line": "", "plan": "Denver", "price": 311990, "sqft": 1678, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/raleigh/chapel-townes/floor-plans/1564"},
+    {"homeType": "Townhome", "line": "", "plan": "Lansing", "price": 310990, "sqft": 1699, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/raleigh/chapel-townes/floor-plans/1698"},
+    {"homeType": "Townhome", "line": "", "plan": "Carson", "price": 318990, "sqft": 1763, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/raleigh/chapel-townes/floor-plans/1760"}
   ]},
   {"id": "everlee--lennar", "community": "Everlee", "builder": "Lennar", "town": "Raleigh", "address": "4364 Laurel Pond Way, Raleigh, NC 27616", "lat": 35.866114, "lon": -78.5029, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Single-family", "line": "Summit", "plan": "Clayton III", "price": 398990, "sqft": 1814, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/raleigh/everlee-summit/clayton-iii"},
