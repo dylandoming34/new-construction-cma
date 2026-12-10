@@ -85,6 +85,8 @@ main a,.disc a,dialog a{color:var(--accent)}
 .status{font-size:13px;color:var(--ink2);margin:8px 0 0 2px;min-height:1.5em}
 .status .ok{color:var(--good);font-weight:700;margin-right:5px}
 .status.data{margin-top:2px}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.pick:empty{display:none}.pick button{font-weight:500;white-space:normal;text-align:left;line-height:1.3;padding-block:6px}
+@media(max-width:700px){.pick{flex-direction:column}.pick button{justify-content:flex-start}}
 .tag.own{margin:0 0 0 8px;font-size:11px;padding:1px 7px}
 .tag.rev{background:var(--warmbg);color:var(--warmfg);border-color:transparent}
 .tag.ver{background:var(--coolbg);color:var(--coolfg);border-color:transparent}
@@ -274,7 +276,7 @@ section+section{border-top:1px solid var(--line)}
     <form class="field addr" id="siteForm">
       <label for="siteAddr">Subject site</label>
       <div class="inrow">
-        <input id="siteAddr" autocomplete="off" placeholder="Street address, city, state — or lat, lon">
+        <input id="siteAddr" autocomplete="off" placeholder="Street address (town optional) — or lat, lon">
         <button class="sm" type="submit">Locate</button>
         <button class="sm" type="button" id="siteSet">Set on map</button>
       </div>
@@ -291,6 +293,7 @@ section+section{border-top:1px solid var(--line)}
     </div>
   </div>
   <p class="status noprint" id="siteMsg" aria-live="polite"></p>
+  <div class="pick noprint" id="sitePick" role="group" aria-label="Matching addresses"></div>
   <p class="status data noprint" id="dataMsg"></p>
   </div>
   <div class="kpis" id="kpis"></div>
@@ -307,7 +310,7 @@ section+section{border-top:1px solid var(--line)}
     <div class="maphint" id="mapHint" aria-hidden="true">Use two fingers to move the map</div>
     <div class="banner" id="banner"><span id="bannerText"></span><button type="button" id="bannerCancel">Cancel</button></div>
   </div>
-  <p class="note" id="mapNote">Click a pin to include or exclude its community, or drag it to correct its location. Distances are straight-line miles; map tiles and located addresses go through OpenStreetMap, and prices and plans never leave this browser.</p>
+  <p class="note" id="mapNote">Click a pin to include or exclude its community, or drag it to correct its location. Distances are straight-line miles; map tiles and address lookups use OpenStreetMap (with the U.S. Census geocoder as a backup), and prices and plans never leave this browser.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -355,7 +358,7 @@ section+section{border-top:1px solid var(--line)}
 </main>
 <div id="rvTip" role="tooltip"></div>
 <dialog id="covDlg" aria-labelledby="covTitle"><div class="dh"><h2 id="covTitle">Coverage</h2><button type="button" class="sm" id="covClose">Close</button></div><div class="db" id="covBody"></div></dialog>
-<footer class="disc"><div class="wrap"><p>Base prices from builder websites as of <span id="asOf">the date shown above</span>. Not affiliated with any builder. Prices, incentives and availability change; verify with the builder.</p><p>Map data and address search &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors (ODbL). Address lookups by OpenStreetMap Nominatim.</p></div></footer>
+<footer class="disc"><div class="wrap"><p>Base prices from builder websites as of <span id="asOf">the date shown above</span>. Not affiliated with any builder. Prices, incentives and availability change; verify with the builder.</p><p>Map data and address search &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors (ODbL). Address lookups by OpenStreetMap Nominatim, with the U.S. Census Bureau Geocoder as a backup.</p></div></footer>
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="master/comps.js"></script>
@@ -446,20 +449,79 @@ function shortAddr(x){
   const hn=/^\d+[A-Za-z]?$/.test(p[0]),st=hn?p[0]+' '+p[1]:p[0],city=ci>0?p[ci-1]:p[Math.min(2,p.length-1)];
   return [st,city&&city!==p[0]&&!(hn&&city===p[1])?city:''].filter(Boolean).join(', ')+(zip?' '+zip:'');
 }
-function geocode(addr){
-  const k=norm(addr);if(G[k])return Promise.resolve(G[k]);
+/* run one Nominatim request in the shared queue; cached() skips the wait when an earlier request already answered */
+function nomQueue(fn,cached){
   const job=chain.then(async()=>{
-    if(G[k])return G[k];
+    const c=cached();if(c)return c;
     const wait=1100-(Date.now()-lastReq);if(wait>0)await new Promise(r=>setTimeout(r,wait));
-    lastReq=Date.now();
-    let res;try{res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=us&q='+encodeURIComponent(addr.trim()),{headers:{Accept:'application/json'}})}
-    catch(e){return {err:'the lookup service could not be reached (check your connection)'}}
-    if(!res.ok)return {err:`the lookup service answered ${res.status}${res.status===429||res.status===403?' (busy or blocked — wait a minute and try again)':''}`};
-    let j;try{j=await res.json()}catch(e){return {err:'the lookup service sent an unreadable answer'}}
-    const r=j&&j[0]?{lat:+j[0].lat,lon:+j[0].lon,label:shortAddr(j[0])}:{nf:true};
-    G[k]=r;saveG();return r;
+    lastReq=Date.now();return fn();
   });
   chain=job.catch(()=>{});return job;
+}
+const NOMERR={net:'the lookup service could not be reached (check your connection)',bad:'the lookup service sent an unreadable answer'};
+const nomStatus=st=>`the lookup service answered ${st}${st===429||st===403?' (busy or blocked — wait a minute and try again)':''}`;
+function geocode(addr){
+  const k=norm(addr);if(G[k])return Promise.resolve(G[k]);
+  return nomQueue(async()=>{
+    let res;try{res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=us&q='+encodeURIComponent(addr.trim()),{headers:{Accept:'application/json'}})}
+    catch(e){return {err:NOMERR.net}}
+    if(!res.ok)return {err:nomStatus(res.status)};
+    let j;try{j=await res.json()}catch(e){return {err:NOMERR.bad}}
+    const r=j&&j[0]?{lat:+j[0].lat,lon:+j[0].lon,label:shortAddr(j[0])}:{nf:true};
+    G[k]=r;saveG();return r;
+  },()=>G[k]);
+}
+
+/* ---------- subject site search: forgiving, Triangle first ----------
+   A street address with no state or ZIP is searched inside the six Triangle counties with ", NC" added.
+   Order: Nominatim as typed, Nominatim with abbreviations spelled out, then the U.S. Census geocoder.
+   Several distinct matches come back as a pick list (up to 5); nothing is guessed. Lookups run only on Locate. */
+const TRI_COUNTIES=['Wake','Durham','Johnston','Chatham','Harnett','Franklin'];
+const TRI_BOX='-79.56,36.27,-77.99,35.17'; /* lon,lat,lon,lat box around the six counties; results must also name one of them */
+const inTri=c=>TRI_COUNTIES.includes(String(c||'').trim().replace(/ County$/i,'').replace(/^./,x=>x.toUpperCase()));
+const ABBR={ln:'Lane',dr:'Drive',st:'Street',rd:'Road',ct:'Court',cir:'Circle',pkwy:'Parkway'};
+const expandAbbr=a=>a.replace(/\b(ln|dr|st|rd|ct|cir|pkwy)\b\.?/gi,(m,w)=>ABBR[w.toLowerCase()]);
+const hasPlace=a=>/\b\d{5}(-\d{4})?\s*$/.test(a)||/,\s*([A-Za-z]{2}|North Carolina|N\.\s?C\.)\s*$/i.test(a)||/\s(NC|North Carolina)\s*$/i.test(a);
+const NOTFOUND="Couldn't find that address. New streets are sometimes missing from map data. Try adding the town or ZIP, or use Set on map.";
+/* distinct places only: the same street in the same town (another ZIP or segment) counts once, and a stretch
+   outside town limits that shares a street and ZIP with an in-town match is the same place */
+function distinct(list){const seen=new Set(),zips=new Set();
+  return list.filter(x=>{const k=norm(x.label).replace(/\s\d{5}$/,''),zk=x.street&&x.zip?norm(x.street)+'|'+x.zip:'';
+    if(!k||seen.has(k)||(x.rural&&zk&&zips.has(zk)))return false;seen.add(k);if(zk&&!x.rural)zips.add(zk);return true})}
+const nomItem=x=>{const a=x.address||{};return {lat:+x.lat,lon:+x.lon,label:shortAddr(x),street:[a.house_number,a.road].filter(Boolean).join(' '),zip:a.postcode||'',rural:!(a.city||a.town||a.village||a.hamlet||a.suburb)}};
+function nomList(q,tri){
+  const k='site|'+(tri?'tri|':'')+norm(q);if(G[k])return Promise.resolve(G[k]);
+  return nomQueue(async()=>{
+    let res;try{res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=us&limit='+(tri?30:10)+(tri?'&bounded=1&viewbox='+TRI_BOX:'')+'&q='+encodeURIComponent(q),{headers:{Accept:'application/json'}})}
+    catch(e){return {err:NOMERR.net}}
+    if(!res.ok)return {err:nomStatus(res.status)};
+    let j;try{j=await res.json()}catch(e){return {err:NOMERR.bad}}
+    const r={list:distinct((Array.isArray(j)?j:[]).filter(x=>!tri||inTri(x.address&&x.address.county)).map(nomItem).filter(x=>isFinite(x.lat)&&isFinite(x.lon))).map(({lat,lon,label})=>({lat,lon,label}))};
+    G[k]=r;saveG();return r;
+  },()=>G[k]);
+}
+/* the Census geocoder sends no CORS header, so it is read through JSONP (a script tag with a one-time callback) */
+function jsonp(url,ms){return new Promise(done=>{
+  const cb='censusCb'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),el=document.createElement('script');let over=false;
+  const fin=v=>{if(over)return;over=true;clearTimeout(t);window[cb]=()=>{};el.remove();done(v)};
+  const t=setTimeout(()=>fin(null),ms);window[cb]=j=>fin(j);el.onerror=()=>fin(null);
+  el.src=url+'&format=jsonp&callback='+cb;document.head.appendChild(el)})}
+const titleCase=s=>String(s||'').toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
+function censusLabel(m){const p=String(m||'').split(',').map(x=>x.trim());const zip=/^\d{5}$/.test(p[p.length-1])?p.pop():'';if(/^[A-Z]{2}$/.test(p[p.length-1]||''))p.pop();
+  return [titleCase(p[0]),titleCase(p[1])].filter(Boolean).join(', ')+(zip?' '+zip:'')}
+async function censusList(q,tri){
+  const k='census|'+(tri?'tri|':'')+norm(q);if(G[k])return G[k];
+  const j=await jsonp('https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress?benchmark=Public_AR_Current&vintage=Current_Current&layers=Counties&address='+encodeURIComponent(q),15000);
+  if(!j||!j.result)return {err:'the Census geocoder could not be reached'};
+  const ms=Array.isArray(j.result.addressMatches)?j.result.addressMatches:[];
+  const r={list:distinct(ms.filter(x=>!tri||inTri((((x.geographies||{}).Counties||[])[0]||{}).NAME)).map(x=>({lat:+(x.coordinates||{}).y,lon:+(x.coordinates||{}).x,label:censusLabel(x.matchedAddress)})).filter(x=>isFinite(x.lat)&&isFinite(x.lon)))};
+  G[k]=r;saveG();return r;
+}
+async function searchSite(addr){
+  const tri=!hasPlace(addr),add=q=>tri?q+', NC':q,ex=expandAbbr(addr),qs=ex===addr?[addr]:[addr,ex],errs=[];
+  for(const q of qs){const r=await nomList(add(q),tri);if(r.err)errs.push(r.err);else if(r.list.length)return r}
+  const r=await censusList(add(ex),tri);if(r.err)errs.push(r.err);else if(r.list.length)return r;
+  return errs.length===qs.length+1?{err:errs[0]}:{list:[]};
 }
 
 /* ---------- communities ---------- */
@@ -534,26 +596,35 @@ async function locateSite(addr){
   if(!addr){siteErr='Enter an address, or use Set on map.';renderSite();return}
   const ll=parseLL(addr);
   if(ll){setSite(ll.lat,ll.lon,'Coordinates entered','coords');return}
-  siteErr='';$('siteMsg').classList.remove('err');$('siteMsg').textContent='Looking up address…';
-  const r=await geocode(addr);
+  siteErr='';pick=null;renderPick();$('siteMsg').classList.remove('err');$('siteMsg').textContent='Looking up address…';
+  const r=await searchSite(addr);
   if(norm(S.site.address)!==norm(addr))return;
-  if(r.lat!==undefined){setSite(r.lat,r.lon,r.label,'geocode');return}
-  siteErr=r.nf?`Couldn't find “${addr}”. Check the spelling, add city and state, enter lat, lon, or use Set on map.${siteOK()?' The previous location is still in use.':''}`
-             :`Couldn't look up the address: ${r.err}.${siteOK()?' The previous location is still in use.':''}`;
+  if(r.list&&r.list.length===1){const p=r.list[0];setSite(p.lat,p.lon,p.label,'geocode');return}
+  if(r.list&&r.list.length>1){pick={q:addr,list:r.list.slice(0,5),more:r.list.length>5};renderSite();return}
+  siteErr=r.err?`Couldn't look up the address: ${r.err}.${siteOK()?' The previous location is still in use.':''}`:NOTFOUND;
   renderSite();
 }
-function setSite(lat,lon,label,src){S.site={...S.site,lat,lon,label,src};siteErr='';over={};fitNext=true;save();refreshAll()}
+let pick=null; /* several matches for the typed address: {q, list} */
+function renderPick(){
+  const el=$('sitePick');
+  el.innerHTML=pick?pick.list.map((p,i)=>`<button type="button" class="sm" data-pick="${i}">${esc(p.label)}</button>`).join(''):'';
+}
+$('sitePick').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b||!pick)return;const p=pick.list[+b.dataset.pick];if(!p)return;
+  S.site.address=p.label;const i=$('siteAddr');if(document.activeElement===i)i.blur();setSite(p.lat,p.lon,p.label,'geocode')});
+function setSite(lat,lon,label,src){S.site={...S.site,lat,lon,label,src};siteErr='';pick=null;over={};fitNext=true;save();refreshAll()}
 function renderSite(){
   const m=$('siteMsg'),inp=$('siteAddr');if(document.activeElement!==inp)inp.value=S.site.address||'';
+  renderPick();
   if(siteErr){m.classList.add('err');m.textContent=siteErr;return}
   m.classList.remove('err');
+  if(pick){m.textContent=pick.more?`More than 5 places match “${pick.q}”. Pick one, or add the town:`:`${pick.list.length} places match “${pick.q}”. Pick one:`;return}
   m.innerHTML=siteOK()?'<span class="ok" aria-hidden="true">✓</span>'+esc(S.site.src==='pin'?`Subject pin placed by hand at ${ll2s(S.site.lat,S.site.lon)}`:`Subject located: ${shortAddr(S.site.label)}`):'Enter the subject site address to measure distances.';
 }
 
 /* ---------- map ---------- */
 let map=null,layer=null,markers={};
 const COARSE=matchMedia('(pointer:coarse)').matches; /* touch screen: no one-finger map or pin dragging, so swipes scroll the page */
-if(COARSE)$('mapNote').textContent='Tap a pin to include or exclude its community; use two fingers to move the map and Set on map to move a pin. Distances are straight-line miles; map tiles and located addresses go through OpenStreetMap, and prices and plans never leave this browser.';
+if(COARSE)$('mapNote').textContent='Tap a pin to include or exclude its community; use two fingers to move the map and Set on map to move a pin. Distances are straight-line miles; map tiles and address lookups use OpenStreetMap (with the U.S. Census geocoder as a backup), and prices and plans never leave this browser.';
 if(window.L){
   map=L.map('map',{scrollWheelZoom:false}).setView(siteOK()?[S.site.lat,S.site.lon]:[35.78,-78.64],11);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);

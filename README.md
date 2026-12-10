@@ -108,7 +108,16 @@ updates prices and records the date each was checked
 There is no login and no server. Everything you enter stays in your browser
 (localStorage). The only outside requests are map tiles from OpenStreetMap and
 address lookups: the address text you type goes to OpenStreetMap's Nominatim
-service to find its location. Map data and address search are © OpenStreetMap
+service to find its location, and, only for the subject site when Nominatim finds
+nothing, to the U.S. Census Bureau Geocoder (read with JSONP, because it sends no
+CORS header). Lookups run only when you press **Locate**, at most one Nominatim
+request every 1.1 seconds, and every answer is cached in your browser.
+
+The subject site search is forgiving because every comp is in the Triangle: a
+street address with no state or ZIP is searched only in Wake, Durham, Johnston,
+Chatham, Harnett and Franklin counties, with ", NC" added. If nothing matches it
+tries again with Ln, Dr, St, Rd, Ct, Cir and Pkwy spelled out, then the Census
+geocoder. Several distinct matches show a pick list of up to 5 with town names. Map data and address search are © OpenStreetMap
 contributors (ODbL); the credit is shown on the map and at the bottom of the page.
 Text from the master data and from CSVs you upload is escaped before it's shown,
 so it can't run as code, and **Download CSV** prefixes cells that start with
