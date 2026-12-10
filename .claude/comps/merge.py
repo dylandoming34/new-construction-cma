@@ -25,9 +25,10 @@ Rules:
 - A sweep CSV may have the header and no rows: the area was checked and nothing qualified.
   When the area then has no active communities, coverage records it with "noneFound": true
   (shown on the site as "checked, none found").
-- Optional columns Type Check (blank, review or verified) and Type Note (the reason) flag a
-  plan whose home type the builder doesn't state clearly ("review"), or that someone confirmed
-  ("verified"). The site shows a "Needs review" tag with the reason. A later merge keeps an
+- Optional columns Type Check (blank, auto, review or verified) and Type Note (the reason),
+  filled by typecheck.py: "auto" (two or more home-type clues agree), "review" (clues disagree
+  or are too few) or "verified" (a person confirmed it). The site shows Auto-verified, Needs
+  review or Verified with the note. A later merge keeps an
   earlier mark when its own row leaves Type Check blank.
 - Every row is checked before anything is written. Problems stop the merge.
 """
@@ -40,7 +41,7 @@ HEAD = ['Community', 'Builder', 'Home Type', 'Product Line', 'Plan Name', 'Base 
         'Square Footage', 'Address', 'Source', 'Latitude', 'Longitude']
 OPT = ['Type Check', 'Type Note']   # optional trailing columns
 TYPES = ['Single-family', 'Townhome']
-CHECKS = ['review', 'verified']
+CHECKS = ['auto', 'review', 'verified']
 
 def norm(s):
     return re.sub(r'\s+', ' ', str(s or '').strip().lower())
@@ -123,7 +124,7 @@ def read_research(path, allow_empty=False):
         r.setdefault('Type Check', ''); r.setdefault('Type Note', '')
         r['Type Check'] = r['Type Check'].lower()
         if r['Type Check'] and r['Type Check'] not in CHECKS:
-            bad.append(f'row {i}: Type Check must be blank, review or verified')
+            bad.append(f'row {i}: Type Check must be blank, auto, review or verified')
         if r['Type Check'] and not r['Type Note']:
             bad.append(f'row {i}: Type Note must say why when Type Check is set')
         if r['Type Note'] and not r['Type Check']:

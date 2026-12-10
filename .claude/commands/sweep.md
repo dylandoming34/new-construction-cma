@@ -75,11 +75,19 @@ Arguments: `$ARGUMENTS`
    (The first address is used as the reference point for distances. Only the coordinates matter here.)
 
 4. **Write the research CSV** to `data/sweep-<town>-<YYYY-MM-DD>.csv` (town in lowercase with dashes) or, for a ZIP sweep, `data/sweep-<ZIP>-<YYYY-MM-DD>.csv`. Never overwrite an existing file; add `-2` and so on. The header must be exactly:
-   `Community,Builder,Home Type,Product Line,Plan Name,Base Price,Square Footage,Address,Source,Latitude,Longitude`
+   `Community,Builder,Home Type,Product Line,Plan Name,Base Price,Square Footage,Address,Source,Latitude,Longitude,Type Check,Type Note`
    - Prices and sq ft are whole numbers with no `$` or commas.
    - Quote fields that contain commas.
    - One row per plan, active plans only.
-   - **Optional Type Check and Type Note columns.** Add `,Type Check,Type Note` to the end of the header when any plan's home type is inferred rather than clearly stated by the builder. Examples: a mixed community whose plan page doesn't say townhome or single-family, a "Multi-Family" label, or a type taken from a series name. Set Type Check to `review` and say why in Type Note. Use `verified` (with a note on who confirmed it and when) only when the user confirms a type. Leave both blank when the builder states the type plainly. The site shows a "Needs review" tag with the note. List every `review` plan under "Uncertain" in the summary.
+   - **Home type check (required).** Leave Type Check and Type Note blank (or add `verified` only for a type the user confirmed), then let `typecheck.py` fill them:
+     1. For every plan, record clues in a clues CSV (`data/typecheck-<same name as the research CSV>`), header `Community,Builder,Plan Name,Clue,Points To,Detail,Source`, one row per clue, quoting the builder's page:
+        - `wording`: the builder's page says townhome, townhouse, attached, end unit, interior unit or shared wall (or single-family, detached) about this plan. "Attached garage" or "attached patio" doesn't count.
+        - `data`: structured data on the page that is specific to the plan, for example the builder's own home type field (D.R. Horton `homeType`, Pulte/Centex "Home Type", Lennar `types`) or a schema.org `Townhouse` / `SingleFamilyResidence` type. A schema.org type counts only if that builder's pages are seen using a different type for its townhomes; Lennar and Garman, for example, tag townhomes `SingleFamilyResidence`. The same builder field shown twice (a JSON field and its visible label) counts once.
+        - `width`: plan width where listed (26 ft or less: Townhome; 30 ft or more: Single-family).
+        - `community`: the community sells only one home type and the builder's page says so.
+        - `image`: the plan's elevation image shows attached units in a row (Townhome) or a standalone house (Single-family). Look at the image only when the other clues are fewer than two or disagree.
+     2. Run `python3 .claude/comps/typecheck.py csv data/<research>.csv data/<clues>.csv --dry-run`, then without `--dry-run`. Two or more kinds of clue that agree give "auto" (Auto-verified, with the clues in the note); disagreeing or fewer clues give "review" (Needs review, with the reason). When two or more clues agree on the other home type, it corrects Home Type and records the old type, the new type and the clues. It also flags a plan name the builder sells as different home types in different communities. `verified` marks are never changed.
+     3. Commit the clues CSV with the research CSV. List every correction and every `review` plan in the summary.
    - If nothing in the area qualifies, write the header row only. The merge still runs and records the area in Coverage as "checked, none found" with the date (as long as the master has no active communities left there).
 
 5. **Dry run:**
@@ -97,9 +105,9 @@ Arguments: `$ARGUMENTS`
 
 7. **Commit, don't push:**
    - Check `git config user.email` is `dylandoming34+github@gmail.com`. If it isn't, stop and ask.
-   - `git add master/comps.js data/<file>.csv`
+   - `git add master/comps.js data/<file>.csv data/typecheck-<file>.csv`
    - `git commit -m "Sweep: <Area>"` (for example "Sweep: Wendell" or "Sweep: Southeast Raleigh (27610)"), with the attribution trailer the session's git instructions require.
-   - Commit only those two files. Never push. The user checks it first.
+   - Commit only those files. Never push. The user checks it first.
 
 8. **Do not change** `index.html`, the default site (downtown Knightdale) or the sample subject plans.
 

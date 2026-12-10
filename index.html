@@ -63,6 +63,7 @@ button.danger:hover{border-color:var(--alarm)}
 .tag.own{margin:0 0 0 8px;font-size:11px;padding:1px 7px}
 .tag.rev{background:var(--warmbg);color:var(--warmfg);border-color:transparent}
 .tag.ver{background:var(--coolbg);color:var(--coolfg);border-color:transparent}
+.tag.auto{background:transparent;color:var(--ink2);border-color:var(--line);font-weight:500}
 .tag.sm{margin:0 0 0 8px;font-size:11px;padding:1px 7px}
 .tnote{display:block;font-size:12px;color:var(--ink2);margin-top:2px;max-width:46ch}
 .ro{margin:6px 0 10px;font-size:13px;color:var(--ink2)}
@@ -537,9 +538,9 @@ function planRow(r,i){
 function roPanel(g){
   const c=g.m,rows=g.rows.slice().sort((a,b)=>String(a.line||'').localeCompare(String(b.line||''),undefined,{numeric:true})||num(a.sqft)-num(b.sqft));
   const nrev=rows.filter(r=>r.typeCheck==='review').length;
-  return `<p class="ro">${esc(c.address)} · ${mi(g.dist)} from subject · last checked ${esc(fmtDate(c.lastChecked))}. Builder's published base prices from the master dataset (read-only).${nrev?` <strong>${nrev===rows.length?'The home type of every plan here':'The home type of '+plural(nrev,'plan')+' here'} was inferred, not clearly stated by the builder.</strong> Check the builder's site before relying on ${nrev===1?'it':'them'}.`:''}</p>
+  return `<p class="ro">${esc(c.address)} · ${mi(g.dist)} from subject · last checked ${esc(fmtDate(c.lastChecked))}. Builder's published base prices from the master dataset (read-only).${nrev?` <strong>${nrev===rows.length?'Every plan here needs':plural(nrev,'plan')+' here '+(nrev===1?'needs':'need')} a home type review:</strong> the builder's pages didn't give two agreeing clues. See the note under each plan.`:''}</p>
   <div class="scroll"><table class="plans"><thead><tr><th>Product line</th><th>Plan name</th><th class="n">Sq ft</th><th class="n">Base price</th><th class="n">$/sf</th><th>Source</th></tr></thead>
-  <tbody>${rows.map(r=>{const h=srcHref(r.source);return `<tr><td>${esc(r.line||'—')}</td><td>${esc(r.plan)}${r.typeCheck==='review'?`<span class="tag rev sm">Needs review</span><span class="tnote">${esc(r.typeNote)}</span>`:r.typeCheck==='verified'?`<span class="tag ver sm">Verified</span><span class="tnote">${esc(r.typeNote)}</span>`:''}</td><td class="n">${sf(num(r.sqft))}</td><td class="n">${usd(num(r.price))}</td><td class="n">${valid(r)?psf(num(r.price)/num(r.sqft)):'—'}</td><td>${h?`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${esc(new URL(h).hostname.replace(/^www\./,''))}</a>`:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+  <tbody>${rows.map(r=>{const h=srcHref(r.source);return `<tr><td>${esc(r.line||'—')}</td><td>${esc(r.plan)}${r.typeCheck==='review'?`<span class="tag rev sm">Needs review</span><span class="tnote">${esc(r.typeNote)}</span>`:r.typeCheck==='verified'?`<span class="tag ver sm">Verified</span><span class="tnote">${esc(r.typeNote)}</span>`:r.typeCheck==='auto'?`<span class="tag auto sm">Auto-verified</span><span class="tnote">${esc(r.typeNote)}</span>`:''}</td><td class="n">${sf(num(r.sqft))}</td><td class="n">${usd(num(r.price))}</td><td class="n">${valid(r)?psf(num(r.price)/num(r.sqft)):'—'}</td><td>${h?`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${esc(new URL(h).hostname.replace(/^www\./,''))}</a>`:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function panel(g){
   if(g.m)return roPanel(g);

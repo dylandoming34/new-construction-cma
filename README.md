@@ -48,9 +48,13 @@ covered: a **full sweep** covers every active community in a town (single-family
 and townhome); **partial** coverage means only some communities were researched.
 **Checked, none found** means an area was swept and no community qualified (for
 example, only condos, 55+ or active-adult, coming-soon or unpriced communities).
-**Needs review** marks a plan whose home type (single-family or townhome) was
-inferred rather than clearly stated by the builder. Expand the community to see
-why. **Verified** marks a home type someone has confirmed on the builder's site.
+Every plan's home type is checked against clues on the builder's own pages:
+wording (townhome, attached, end unit…), the builder's own home type data, plan
+width, whether the community sells only one home type, and, when those aren't
+enough, the elevation image. **Auto-verified** means two or more clues agree;
+**Needs review** means the clues disagree or there were fewer than two; **Verified**
+means someone confirmed the type on the builder's site. Expand a community to see
+the clues or the reason under each plan. The check is `.claude/comps/typecheck.py`.
 
 The master dataset starts with 27 single-family communities in Knightdale,
 Wendell, Garner, east Raleigh and Rolesville, researched December 9, 2026
