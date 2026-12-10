@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>New Construction CMA</title>
+<meta name="claude:search" content="A competitive market analysis tool for new home communities. Enter a subject site address and comparable builder communities with their plans, product lines, home type, base prices, square footage, address and builder source links; the tool maps communities inside a 1, 3 or 5 mile radius, filters by single-family or townhome, and lets you include or exclude communities from the table, chart legend or map. A price-versus-size chart with a line per community product line, median price, size and price per square foot, a subject-versus-trend strip and a one-page printable report follow.">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+/*
+VOICE: a land team's comp sheet — exact, quiet, numbers first.
+IDEA: the one-page CMA a builder hands to a pricing committee.
+PICTURE: a full-width site map with the radius ring, then price-vs-size lines per community product line.
+COLOUR and TYPE: white and steel panels, black ink, categorical community colors, orange subject; system grotesk, tabular numbers.
+LAYOUT: title + filters, subject address, key figures, subject-vs-trend strip; map; chart; community table; subject product.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#e6eaee,#22272c);--line:light-dark(#dde2e7,#343b42);--soft:light-dark(#f3f5f7,#1d2125);
+--ink:light-dark(#111416,#eef1f3);--ink2:light-dark(#5b646c,#9aa4ad);--grid:light-dark(#e3e7eb,#2b3137);
+--comp:light-dark(#257de0,#338ced);--subj:light-dark(#f47230,#e76624);--trend:light-dark(#aab3bb,#5f6973);
+--k1:light-dark(#257de0,#338ced);--k2:light-dark(#00b894,#00a888);--k3:light-dark(#f2a600,#d28e05);--k4:light-dark(#ee7fac,#e24d8b);--k5:light-dark(#008a17,#0aac23);--k6:light-dark(#6a4ce2,#9887ef);--k7:light-dark(#ec4647,#eb6263);--k0:light-dark(#8a939b,#7d8790);
+--alarm:light-dark(#c8180e,#ff6b5e);--good:light-dark(#0f8a3c,#4cc47a);
+--warmbg:light-dark(#fdecdf,#3a2417);--warmfg:light-dark(#9a3d0a,#ffb184);--coolbg:light-dark(#e3eefb,#172838);--coolfg:light-dark(#1b5aa6,#8cc0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter","Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+.n,td.n,th.n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.nw{white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--bg);border-bottom:1px solid var(--line);padding-top:clamp(16px,2vw,24px)}
+h1{font-size:clamp(22px,2.6vw,30px);font-weight:650;line-height:1.2;margin:14px 0 0;letter-spacing:-.015em;text-wrap:balance;max-width:52ch}
+h2{font-size:20px;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:15px;margin:18px 0 6px}
+.sub{color:var(--ink2);margin:0;font-size:15px}
+.topbar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.brand{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.report{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ctrlrow{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;margin-top:22px;padding:14px 16px;background:var(--soft);border-radius:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field .lbl,.field>label{font-size:12px;font-weight:600;color:var(--ink2)}
+.field.addr{flex:1 1 380px}
+.inrow{display:flex;gap:6px}
+.inrow input{flex:1 1 auto;font-family:inherit;font-size:15px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.seg{display:inline-flex;gap:2px;padding:2px;background:light-dark(#e4e8ec,#2a3036);border-radius:9px}
+.seg button{border:0;border-radius:7px;background:transparent;color:var(--ink2);min-height:32px;min-width:44px;padding:0 11px;font-size:13px;font-weight:500}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.14)}
+button,.btn{font-family:inherit;font-size:15px;font-weight:600;line-height:1;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button:hover,.btn:hover{border-color:var(--ink)}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.sm{min-height:36px;padding:0 12px;font-size:13px}
+button.danger{color:var(--alarm)}
+button.danger:hover{border-color:var(--alarm)}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);font-weight:500;min-height:44px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--ink)}
+:focus-visible{outline:3px solid var(--comp);outline-offset:2px}
+.status{font-size:13px;color:var(--ink2);margin:8px 0 0 2px;min-height:1.5em}
+.status .ok{color:var(--good);font-weight:700;margin-right:5px}
+.status.err,.err{color:var(--alarm)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:20px}
+.kpi{background:var(--bg);padding:16px 18px;border:1px solid var(--line);border-radius:12px}
+.kpi b{display:block;font-size:clamp(22px,2.6vw,30px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{display:block;color:var(--ink2);font-size:13px;margin-bottom:6px}
+.kpi small{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--grid);font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:12px;font-weight:600;line-height:1;padding:4px 8px;border-radius:99px;white-space:nowrap}
+.badge.up{background:var(--warmbg);color:var(--warmfg)}.badge.dn{background:var(--coolbg);color:var(--coolfg)}
+.kpi small strong{color:var(--ink);font-weight:600}
+.count{margin:12px 0 0 2px;font-size:13px;color:var(--ink2)}
+.strip{margin-top:16px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.strip h2{font-size:15px;margin:0 0 8px}
+.strip h2{font-size:15px;margin:0 0 4px}
+.strip table{font-size:14px}.strip td,.strip th{padding:5px 10px}
+.strip .empty{padding:4px 0;font-size:14px}
+.mapbox{position:relative}
+#map{height:420px;border:1px solid var(--line);border-radius:10px;background:var(--panel);z-index:0}
+#map.placing,#map.placing .leaflet-interactive{cursor:crosshair}
+.banner{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:500;background:var(--ink);color:var(--bg);font-size:14px;padding:8px 12px;border-radius:8px;display:none;gap:10px;align-items:center;max-width:calc(100% - 20px)}
+.banner button{min-height:30px;padding:0 10px;font-size:13px}
+.nomap{padding:20px;color:var(--ink2)}
+.pin span{display:block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.pin.off span{opacity:.4}
+.pin.sd span{width:18px;height:18px;border-radius:3px;transform:rotate(45deg);background:var(--subj)}
+.rcircle{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 5;fill:var(--comp);fill-opacity:.07}
+.leaflet-popup-content{font-family:inherit;font-size:13px;line-height:1.45;margin:10px 14px}
+.leaflet-popup-content .inc{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;cursor:pointer;min-height:32px}
+.leaflet-popup-content .inc input{width:18px;height:18px}
+.legend{display:flex;flex-wrap:wrap;gap:2px 6px;font-size:14px;color:var(--ink2);margin-bottom:2px;align-items:center}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+.legend .ln{width:22px;height:0;border-top:2px solid;position:relative}
+.legend .ln::after{content:'';position:absolute;left:7px;top:-5px;width:8px;height:8px;border-radius:50%;background:currentColor}
+.legend .ln.sd::after{border-radius:0;transform:rotate(45deg);top:-5px}
+.legend>span{padding:0 6px;min-height:36px;display:inline-flex;align-items:center}
+.lg{border:1px solid transparent;background:none;color:var(--ink2);font-weight:500;font-size:14px;min-height:36px;padding:0 8px}
+.lg:hover{border-color:var(--line)}
+.lg.off{opacity:.45}.lg.off .t{text-decoration:line-through}
+.fig{position:relative;height:clamp(320px,46vw,460px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .12s;z-index:2}
+.empty{color:var(--ink2);font-size:15px;padding:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:13px;color:var(--ink2);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--grid)}
+tr.subj td:first-child{font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--comp);margin-right:8px;flex:none}
+.dia{display:inline-block;width:10px;height:10px;background:var(--subj);transform:rotate(45deg);margin-right:8px}
+.scroll{overflow-x:auto}
+/* community table */
+#ctable{min-width:980px}
+#ctable td.ck,#ctable th.ck{width:44px;text-align:center;padding-inline:6px}
+#ctable td.ck input{width:20px;height:20px;accent-color:var(--ink);cursor:pointer}
+.cg .crow td{border-bottom:1px solid var(--grid)}
+.cg .crow td:first-child{border-left:4px solid var(--gc)}
+.cg .crow{cursor:pointer}
+.cg .crow:hover td{background:color-mix(in srgb,var(--gc) 8%,var(--bg))}
+.cg.off .crow td:not(.ck){color:var(--ink2)}
+.cg.dim{opacity:.55}
+.exp{border:0;background:none;padding:0;min-height:36px;font-weight:600;font-size:15px;gap:8px;color:inherit;text-align:left;white-space:nowrap}
+.exp:hover{text-decoration:underline}
+td.chev{width:32px;color:var(--ink2);text-align:center;font-size:18px}
+.cdet>td{background:color-mix(in srgb,var(--gc) 6%,var(--bg));border-left:4px solid var(--gc);padding:14px 16px 16px}
+.divr td,.othr td{background:var(--panel);font-size:12px;font-weight:600;color:var(--ink2);padding:5px 12px}
+.othr button{min-height:32px;font-size:13px;padding:0 10px}
+.cfields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2fr);gap:10px 14px;align-items:end}
+.cfields label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2);font-weight:600}
+.fld,.cfields input,.cfields select,.edit input,.sfields input,.sfields select{width:100%;font-family:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;min-height:40px}
+.edit input.n{text-align:right;font-variant-numeric:tabular-nums}
+.edit input:focus,.cfields input:focus,.cfields select:focus{border-color:var(--comp)}
+.edit input.bad,.cfields input.bad{border-color:var(--alarm)}
+.locline{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:8px 0 12px;font-size:14px;color:var(--ink2)}
+.plans{background:var(--bg);border-radius:8px}
+.plans td{padding:3px 4px}.plans th{padding:6px 6px}
+.plans td.n{padding-inline:10px}
+.src{display:flex;gap:8px;align-items:center}.src input{min-width:12em}
+.view{font-size:13px;font-weight:600;color:var(--comp);white-space:nowrap;padding:6px 2px}
+.del{min-height:40px;padding:0 10px;font-size:20px;color:var(--ink2)}
+.del:hover{color:var(--alarm);border-color:var(--alarm)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.bar .sp{flex:1}
+.note{font-size:13px;color:var(--ink2)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--panel);color:var(--ink);border:1px solid var(--line);margin-right:6px}
+.msg{font-size:14px;color:var(--ink2);min-height:1.5em}
+.sfields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;max-width:820px}
+.sfields label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2);font-weight:600}
+section+section{border-top:1px solid var(--line)}
+.printonly{display:none}
+@media(max-width:700px){.cfields,.sfields{grid-template-columns:minmax(0,1fr)}#map{height:320px}.strip{overflow-x:auto}.strip table{min-width:640px}}
+@media (prefers-reduced-motion:reduce){.tip{transition:none}}
+@page{size:letter portrait;margin:.4in}
+@media print{
+  :root{color-scheme:light}
+  body{font-size:10px;background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .noprint{display:none!important}.printonly{display:block}
+  .band{padding:6px 0}header.band{background:#fff;border-bottom:2px solid #000}.brand{font-size:9px}
+  h1{font-size:15px;margin:3px 0 2px;max-width:none}h2{font-size:12px;margin:0 0 4px}.kpis{gap:6px}.kpi{border-radius:6px}.badge{font-size:8.5px;padding:2px 5px}.sub{font-size:10px}
+  .kpis{margin-top:8px;grid-template-columns:repeat(3,1fr)}.count{font-size:9px;margin-top:4px}.kpi small{font-size:9px;margin-top:3px;padding-top:3px}.note{font-size:8.5px}.dot,.dia{width:7px;height:7px;margin-right:5px}.kpi{padding:5px 8px}.kpi b{font-size:15px}.kpi span{font-size:9px}
+  .strip{margin-top:6px;padding:4px 8px}.strip h2{font-size:11px}.strip table{font-size:8.5px}
+  .fig{height:2.5in;width:7.7in}td{white-space:nowrap}.legend{gap:0 8px;font-size:9px;margin:0}.lg{font-size:9px;min-height:0;padding:0 4px}.legend>span{min-height:0}
+  table{font-size:8.5px}th{font-size:8.5px;padding:2px 5px}td{padding:1.5px 5px}.strip td,.strip th{padding:1.5px 5px}
+  section+section{border:0}
+  #printTbl tr.pp td{color:#333}#printTbl tr.pc td{border-top:1px solid #999}
+  section,table{break-inside:auto}tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="topbar">
+    <div class="brand">New Construction CMA</div>
+    <div class="report noprint">
+      <label class="chk"><input type="checkbox" id="pdetail"> Include plan detail</label>
+      <button class="primary sm" id="print">Print / Save as PDF</button>
+    </div>
+  </div>
+  <h1 id="headline">Subject plans priced against nearby builder base pricing.</h1>
+  <p class="sub printonly" id="printmeta"></p>
+  <div class="ctrlrow noprint">
+    <form class="field addr" id="siteForm">
+      <label for="siteAddr">Subject site</label>
+      <div class="inrow">
+        <input id="siteAddr" autocomplete="off" placeholder="Street address, city, state — or lat, lon">
+        <button class="sm" type="submit">Locate</button>
+        <button class="sm" type="button" id="siteSet">Set on map</button>
+      </div>
+    </form>
+    <div class="field"><span class="lbl" id="rlbl">Radius</span>
+      <div class="seg" role="group" aria-labelledby="rlbl" id="radius">
+        <button type="button" data-r="1" aria-pressed="false">1 mi</button><button type="button" data-r="3" aria-pressed="false">3 mi</button><button type="button" data-r="5" aria-pressed="true">5 mi</button>
+      </div>
+    </div>
+    <div class="field"><span class="lbl" id="hlbl">Home type</span>
+      <div class="seg" role="group" aria-labelledby="hlbl" id="htype">
+        <button type="button" data-h="Single-family" aria-pressed="false">Single-family</button><button type="button" data-h="Townhome" aria-pressed="false">Townhome</button><button type="button" data-h="all" aria-pressed="false">All</button>
+      </div>
+    </div>
+  </div>
+  <p class="status noprint" id="siteMsg" aria-live="polite"></p>
+  <div class="kpis" id="kpis"></div>
+  <p class="count" id="count"></p>
+  <div class="strip"><h2>Subject vs. trend</h2><div id="vsTrend"></div></div>
+</div></header>
+
+<main>
+<section class="band noprint"><div class="wrap">
+  <h2>Comp map</h2>
+  <p class="note" id="sampleNote"></p>
+  <div class="mapbox">
+    <div id="map"></div>
+    <div class="banner" id="banner"><span id="bannerText"></span><button type="button" id="bannerCancel">Cancel</button></div>
+  </div>
+  <p class="note">Click a pin to include or exclude its community. Drag any pin to correct it. Distances are straight-line miles from the subject. Addresses you locate are sent to OpenStreetMap's free Nominatim service, and map tiles load from OpenStreetMap; prices and plans never leave this browser.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Base price vs. square footage</h2>
+  <div class="legend" id="legend"></div>
+  <p class="note noprint" id="lnote" style="margin:0 0 6px"></p>
+  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Chart of base price against square footage for included communities"></svg><div class="tip" id="tip"></div></div>
+</div></section>
+
+<section class="band printonly" id="printSec"><div class="wrap">
+  <h2>Communities in this CMA</h2>
+  <div id="printTbl"></div>
+</div></section>
+
+<section class="band noprint"><div class="wrap">
+  <h2>Communities</h2>
+  <p class="note">Builders' public base pricing. Click a community to see and edit its plans, address and details. Checked communities are included in the map, chart, cards and report. Your edits are kept in this browser only.</p>
+  <div class="bar">
+    <button type="button" id="addComm">+ Add community</button>
+    <button type="button" id="expAll">Expand all</button>
+    <button type="button" id="resetSel">Reset to radius</button>
+    <span class="sp"></span>
+    <label class="btn" for="csv">Upload CSV</label>
+    <input type="file" id="csv" accept=".csv,text/csv" hidden>
+    <label class="chk"><input type="checkbox" id="replace"> Replace existing on upload</label>
+    <button type="button" id="sample">Download Knightdale CSV</button>
+    <button type="button" id="reset">Restore Knightdale data</button>
+  </div>
+  <p class="note" id="selSummary"></p>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="scroll"><table id="ctable"></table></div>
+</div></section>
+
+<section class="band noprint"><div class="wrap">
+  <h2>Subject product</h2>
+  <div class="sfields">
+    <label>Community<input id="sCommunity" autocomplete="off"></label>
+    <label>Builder<input id="sBuilder" autocomplete="off"></label>
+    <label>Home type<select id="sHome"><option>Single-family</option><option>Townhome</option></select></label>
+  </div>
+  <div class="bar"><button type="button" id="addSubj">+ Add subject plan</button></div>
+  <div class="scroll"><table class="edit" id="subjTbl"></table></div>
+</div></section>
+</main>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script>
+{
+const KEY='nc-cma-v2',GEOKEY='nc-cma-geo-v1';
+try{localStorage.removeItem('nc-cma-v1')}catch(e){}
+
+/* ---------- default data: builders' published base pricing, researched Dec 9, 2026 (see data/knightdale-comps-5mi-2026-12-09.csv); communities within 5 mi of the default subject ---------- */
+const DATA_DATE='December 9, 2026';
+const SITE={address:'Knightdale, NC',lat:35.7877,lon:-78.4831,label:'downtown Knightdale',src:'default'};
+/* [community, builder, sales address, lat, lon, [[product line, plan, base price, sq ft, source], ...]] */
+const DEFAULT=[
+ ["Stoneriver","Lennar","645 Cassa Clubhouse Way, Knightdale, NC 27545",35.76646,-78.53132,[["Summit","Mayflower III",444990,2472,"https://www.lennar.com/new-homes/north-carolina/raleigh/knightdale/stoneriver/summit-collection/mayflower-iii"],["Summit","Landrum III",458990,2619,"https://www.lennar.com/new-homes/north-carolina/raleigh/knightdale/stoneriver/summit-collection/landrum-iii"],["Summit","Tryon III",474990,3037,"https://www.lennar.com/new-homes/north-carolina/raleigh/knightdale/stoneriver/summit-collection/tryon-iii"],["Classic","Dalton",539990,3006,"https://www.lennar.com/new-homes/north-carolina/raleigh/knightdale/stoneriver/classic-collection/dalton"],["Classic","Eastman III",547990,3163,"https://www.lennar.com/new-homes/north-carolina/raleigh/knightdale/stoneriver/classic-collection/eastman-iii"],["Classic","Galvani II",571990,3430,"https://www.lennar.com/new-homes/north-carolina/raleigh/knightdale/stoneriver/classic-collection/galvani-ii"]]],
+ ["Retreat at Robertson","Lennar","1836 Lily Bloom Way, Knightdale, NC 27545",35.7876,-78.458,[["Cottage","Scottsdale",332990,2025,"https://www.lennar.com/new-homes/north-carolina/raleigh/knightdale/retreat-at-robertson/cottage-collection/scottsdale"],["Cottage","Waterbury",362990,2146,"https://www.lennar.com/new-homes/north-carolina/raleigh/knightdale/retreat-at-robertson/cottage-collection/waterbury"],["Cottage","Tinsley",375990,2411,"https://www.lennar.com/new-homes/north-carolina/raleigh/knightdale/retreat-at-robertson/cottage-collection/tinsley"],["Cottage","Virginia",392990,2561,"https://www.lennar.com/new-homes/north-carolina/raleigh/knightdale/retreat-at-robertson/cottage-collection/virginia"],["Summit","Hampshire",398990,2390,"https://www.lennar.com/new-homes/north-carolina/raleigh/knightdale/retreat-at-robertson/summit-collection/hampshire"],["Summit","Landrum III",418990,2619,"https://www.lennar.com/new-homes/north-carolina/raleigh/knightdale/retreat-at-robertson/summit-collection/landrum-iii"],["Summit","Tryon III",440990,3037,"https://www.lennar.com/new-homes/north-carolina/raleigh/knightdale/retreat-at-robertson/summit-collection/tryon-iii"],["Summit","Eastman III",479990,3163,"https://www.lennar.com/new-homes/north-carolina/raleigh/knightdale/retreat-at-robertson/summit-collection/eastman-iii"],["Summit","Galvani II",504990,3430,"https://www.lennar.com/new-homes/north-carolina/raleigh/knightdale/retreat-at-robertson/summit-collection/galvani-ii"]]],
+ ["Silverstone","Taylor Morrison","457 Rowe Way, Knightdale, NC 27545",35.76104,-78.53317,[["Terraces","Charlotte II",391999,2344,"https://www.taylormorrison.com/nc/raleigh/knightdale/silverstone-terraces/floor-plans"],["Terraces","Augusta",416999,2574,"https://www.taylormorrison.com/nc/raleigh/knightdale/silverstone-terraces/floor-plans"],["Terraces","Charleston",441999,2858,"https://www.taylormorrison.com/nc/raleigh/knightdale/silverstone-terraces/floor-plans"],["Terraces","Savannah",456999,3075,"https://www.taylormorrison.com/nc/raleigh/knightdale/silverstone-terraces/floor-plans"],["Traditional","Ashford",476999,2700,"https://www.taylormorrison.com/nc/raleigh/knightdale/silverstone-traditional/floor-plans"],["Traditional","Bedford",484999,3074,"https://www.taylormorrison.com/nc/raleigh/knightdale/silverstone-traditional/floor-plans"],["Traditional","Newport",491999,2757,"https://www.taylormorrison.com/nc/raleigh/knightdale/silverstone-traditional/floor-plans"],["Traditional","Sheridan",506999,3236,"https://www.taylormorrison.com/nc/raleigh/knightdale/silverstone-traditional/floor-plans"],["Traditional","Wayland",531999,3545,"https://www.taylormorrison.com/nc/raleigh/knightdale/silverstone-traditional/floor-plans"]]],
+ ["Knightdale Station","Dream Finders Homes","709 Portland Rose Drive, Knightdale, NC 27545",35.7997068,-78.4682554,[["30'","Cypress",359990,1585,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-30/"],["30'","Magnolia",381990,1756,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-30/"],["30'","Red Oak",386990,1781,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-30/"],["50'","Hargrove",456990,2062,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-50/"],["50'","Preston",476990,2426,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-50/"],["50'","Barton",481990,2597,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-50/"],["50'","Hamilton",501990,2813,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-50/"],["50'","Millbrook",516990,2932,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-50/"],["50'","Fletcher",529990,3305,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-50/"],["60'","Hamilton",516990,2813,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-60/"],["60'","Jessamine",520990,2878,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-60/"],["60'","Millbrook",521990,2932,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-60/"],["60'","Dogwood",524990,2962,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-60/"],["60'","Redbud",535990,3180,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-60/"],["60'","Fletcher",541990,3305,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-60/"],["60'","Drayton",544990,2576,"https://dreamfindershomes.com/new-homes/nc/knightdale/knightdale-station-60/"]]],
+ ["Mailman Post","Pulte Homes","673 Circle Pond Street, Knightdale, NC 27545",35.778534,-78.459399,[["Reserve","Scarlett",394990,1922,"https://www.pulte.com/homes/north-carolina/raleigh/knightdale/mailman-post-211730/scarlett-700776"],["Reserve","Sedona",399990,1955,"https://www.pulte.com/homes/north-carolina/raleigh/knightdale/mailman-post-211730/sedona-700777"],["Reserve","Mercer",499990,2579,"https://www.pulte.com/homes/north-carolina/raleigh/knightdale/mailman-post-211730/mercer-700786"],["Reserve","Stonebrook",519990,2744,"https://www.pulte.com/homes/north-carolina/raleigh/knightdale/mailman-post-211730/stonebrook-700787"],["Reserve","Continental",524990,2869,"https://www.pulte.com/homes/north-carolina/raleigh/knightdale/mailman-post-211730/continental-700778"]]],
+ ["Forestville Yard","Davidson Homes","1052 Old Knight Road, Knightdale, NC 27545",35.8063335,-78.4725989,[["","The Alexander",317000,1832,"https://www.davidsonhomes.com/states/north-carolina/raleigh-market-area/knightdale/forestville-yard/"],["","The Burke",319000,1832,"https://www.davidsonhomes.com/states/north-carolina/raleigh-market-area/knightdale/forestville-yard/"],["","The Jordan A",379000,2588,"https://www.davidsonhomes.com/states/north-carolina/raleigh-market-area/knightdale/forestville-yard/"],["","The Harris A",382000,2642,"https://www.davidsonhomes.com/states/north-carolina/raleigh-market-area/knightdale/forestville-yard/"]]],
+ ["Allen Park (Garman)","Garman Homes","906 Allen Park Drive, Raleigh, NC 27604",35.82232327,-78.51370846,[["Archetype","Storyteller",346000,1589,"https://garmanhomes.com/new-homes/nc/raleigh/allen-park/floorplan/storyteller"],["Archetype","Creator",347000,1653,"https://garmanhomes.com/new-homes/nc/raleigh/allen-park/floorplan/creator"],["Archetype","Magician",356000,1840,"https://garmanhomes.com/new-homes/nc/raleigh/allen-park/floorplan/magician"],["Archetype","Hero",360000,1895,"https://garmanhomes.com/new-homes/nc/raleigh/allen-park/floorplan/hero"]]],
+ ["Haywood Glen","D.R. Horton","1324 Jasmine View Way, Knightdale, NC 27545",35.82188,-78.4649,[["Villas","Beckett",349990,1599,"https://www.drhorton.com/north-carolina/raleigh-durham/knightdale/the-villas-at-haywood-glen/floor-plans/1582"],["Villas","Haywood",374990,1821,"https://www.drhorton.com/north-carolina/raleigh-durham/knightdale/the-villas-at-haywood-glen/floor-plans/1821"],["Villas","Sawyer",398990,2375,"https://www.drhorton.com/north-carolina/raleigh-durham/knightdale/the-villas-at-haywood-glen/floor-plans/2268"],["Manors","Lucas",463990,2792,"https://www.drhorton.com/north-carolina/raleigh-durham/knightdale/the-manors-at-haywood-glen/floor-plans/2792"],["Manors","Olivia",477990,2960,"https://www.drhorton.com/north-carolina/raleigh-durham/knightdale/the-manors-at-haywood-glen/floor-plans/2961"]]],
+ ["The Preserve at Marks Creek","Pulte Homes","2937 Marks Creek Road, Knightdale, NC 27545",35.8125180866942,-78.4525435074089,[["Reserve","Mercer",449990,2579,"https://www.pulte.com/homes/north-carolina/raleigh/knightdale/the-preserve-at-marks-creek-211567/mercer-699907"],["Reserve","Stonebrook",464990,2744,"https://www.pulte.com/homes/north-carolina/raleigh/knightdale/the-preserve-at-marks-creek-211567/stonebrook-699909"],["Reserve","Continental",479990,2869,"https://www.pulte.com/homes/north-carolina/raleigh/knightdale/the-preserve-at-marks-creek-211567/continental-699908"]]],
+ ["Allen Park (Ryan Homes)","Ryan Homes","888 Nichols View Court, Raleigh, NC 27604",35.8245360614166,-78.5128759153395,[["","Columbia",434990,2423,"https://www.ryanhomes.com/new-homes/communities/10222120152849/north-carolina/raleigh/allen-park"],["","Hudson",454990,2718,"https://www.ryanhomes.com/new-homes/communities/10222120152849/north-carolina/raleigh/allen-park"],["","Lehigh",469990,3010,"https://www.ryanhomes.com/new-homes/communities/10222120152849/north-carolina/raleigh/allen-park"],["","York",499990,3656,"https://www.ryanhomes.com/new-homes/communities/10222120152849/north-carolina/raleigh/allen-park"]]],
+ ["Blue Run","Caruso Homes","7193 Blue Run Lane, Raleigh, NC 27604",35.83842,-78.52001,[["","Tillery",439900,1967,"https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/18154/"],["","Badin",439900,2215,"https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/18154/"],["","Fontana",459900,2658,"https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/18154/"],["","Wylie",484900,2953,"https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/18154/"],["","Jordan",509900,3238,"https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/18154/"],["","Lure",530000,3518,"https://www.carusohomes.com/new-homes/nc/raleigh/blue-run/18154/"]]],
+ ["Wendell Falls (Brookfield)","Brookfield Residential","Wendell Falls, Wendell, NC 27591",35.7865281148696,-78.4265578331406,[["Classic","Sterling",454990,2211,"https://www.brookfieldresidential.com/new-homes/north-carolina/wake-county/wendell/wendell-falls/single-family-homes"],["Classic","Declan",469990,2298,"https://www.brookfieldresidential.com/new-homes/north-carolina/wake-county/wendell/wendell-falls/single-family-homes"],["Classic","Grayson",494990,2678,"https://www.brookfieldresidential.com/new-homes/north-carolina/wake-county/wendell/wendell-falls/single-family-homes"]]],
+ ["Wendell Falls (Garman)","Garman Homes","1765 Piney Falls Drive, Wendell, NC 27591",35.78633091,-78.42638503,[["Roshambo","Paper",359990,1576,"https://garmanhomes.com/new-homes/nc/wendell/wendell-falls/floorplan/paper"],["Roshambo","Shoot",369990,1718,"https://garmanhomes.com/new-homes/nc/wendell/wendell-falls/floorplan/shoot"],["Roshambo","Scissors",364990,1820,"https://garmanhomes.com/new-homes/nc/wendell/wendell-falls/floorplan/scissors"],["Roshambo","Tiebreaker",399990,1896,"https://garmanhomes.com/new-homes/nc/wendell/wendell-falls/floorplan/tiebreaker"],["Playlist","Found a Dream",433490,1981,"https://garmanhomes.com/new-homes/nc/wendell/wendell-falls/floorplan/found-a-dream"],["Playlist","Southbound Train",428490,2038,"https://garmanhomes.com/new-homes/nc/wendell/wendell-falls/floorplan/southbound-train"],["Playlist","Castle in Brooklyn",436490,2164,"https://garmanhomes.com/new-homes/nc/wendell/wendell-falls/floorplan/castle"]]],
+ ["Wendell Falls (Dickerson)","Homes by Dickerson","1261 Barreto Drive, Wendell, NC 27591",35.7864128,-78.4266826,[["","Cameron",550500,1920,"https://www.homesbydickerson.com/new-homes/nc/wendell/wendell-falls/cameron/"],["","Westwood",591750,2542,"https://www.homesbydickerson.com/new-homes/nc/wendell/wendell-falls/westwood/"],["","Columbia",607000,2615,"https://www.homesbydickerson.com/new-homes/nc/wendell/wendell-falls/columbia/"],["","Meadowmont",584000,2623,"https://www.homesbydickerson.com/new-homes/nc/wendell/wendell-falls/meadowmont/"],["","Leighton English Cottage",644250,2668,"https://www.homesbydickerson.com/new-homes/nc/wendell/wendell-falls/leighton-english-cottage/"],["","Burlington",608000,2671,"https://www.homesbydickerson.com/new-homes/nc/wendell/wendell-falls/burlington/"],["","Rosemary",613900,2695,"https://www.homesbydickerson.com/new-homes/nc/wendell/wendell-falls/rosemary/"]]],
+ ["Anderson Farm","D.R. Horton","1012 Octans Way, Wendell, NC 27591",35.7971,-78.40417,[["","Booth",372990,1901,"https://www.drhorton.com/north-carolina/raleigh-durham/wendell/anderson-farm/floor-plans/1892"],["","Penwell",363990,2175,"https://www.drhorton.com/north-carolina/raleigh-durham/wendell/anderson-farm/floor-plans/2164"],["","Hayden",386990,2511,"https://www.drhorton.com/north-carolina/raleigh-durham/wendell/anderson-farm/floor-plans/2512"],["","Wilmington",395990,2824,"https://www.drhorton.com/north-carolina/raleigh-durham/wendell/anderson-farm/floor-plans/2800"]]]
+];
+const SAMPLE_SUBJ=[{line:'',plan:'Sample Plan A',price:400000,sqft:1900},{line:'',plan:'Sample Plan B',price:412000,sqft:2100}];
+const slug=v=>String(v).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const ll2s=(a,b)=>`${a.toFixed(4)}, ${b.toFixed(4)}`;
+const norm=a=>String(a??'').trim().toLowerCase().replace(/\s+/g,' ');
+const ckey=c=>norm(c.community)||'(no community)';
+const HT=['Single-family','Townhome'];
+const normHT=v=>/town|^th$|attached|row/i.test(String(v??''))?'Townhome':'Single-family';
+function sampleState(){
+  const comps=[],locs={};
+  for(const [community,builder,address,lat,lon,plans] of DEFAULT){
+    for(const [line,plan,price,sqft,source] of plans)comps.push({community,builder,homeType:'Single-family',line,plan,price,sqft,address,source});
+    locs[norm(community)]={lat,lon,q:norm(address),label:"Location from the builder's website",src:'coords',status:'ok'};
+  }
+  return {site:{...SITE},comps,subj:JSON.parse(JSON.stringify(SAMPLE_SUBJ)),subjInfo:{community:'Sample Subject Site',builder:'',homeType:'Single-family'},locs,dflt:true};
+}
+/* bring older saved data up to date: product line out of "Line: Plan" names, home type, subject details */
+function migrate(s){
+  for(const c of s.comps){
+    if(c.line===undefined){const m=String(c.plan??'').match(/^(.+?):\s+(.+)$/);if(m){c.line=m[1].trim();c.plan=m[2].trim()}else c.line=''}
+    c.homeType=normHT(c.homeType);
+  }
+  if(!s.subjInfo){const f=s.subj[0]||{};s.subjInfo={community:f.community||'',builder:f.builder||'',homeType:'Single-family'}}
+  s.subjInfo.homeType=normHT(s.subjInfo.homeType);
+  s.subj=s.subj.map(r=>({line:r.line??'',plan:r.plan??'',price:r.price??'',sqft:r.sqft??''}));
+  return s;
+}
+
+/* ---------- state ---------- */
+let S=sampleState();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.comps)&&Array.isArray(s.subj)&&s.site&&s.locs)S=migrate(s)}catch(e){}
+S.radius='5'; /* always open at 5 miles */
+let htf=S.subjInfo.homeType;   /* home type filter: follows the subject's type */
+let over={};                   /* hand-set include/exclude; reset with radius, filter or subject changes */
+let fitNext=true,siteErr='',placing=null,expanded=new Set(),othOpen=false,reopenK=null;
+let G={};try{G=JSON.parse(localStorage.getItem(GEOKEY))||{}}catch(e){}
+const save=()=>{try{const {radius,...rest}=S;localStorage.setItem(KEY,JSON.stringify(rest))}catch(e){}};
+save(); /* store migrated data at once */
+const saveG=()=>{try{localStorage.setItem(GEOKEY,JSON.stringify(G))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(typeof v==='number')return v;const n=parseFloat(String(v??'').replace(/[$,\s]/g,''));return isFinite(n)?n:NaN};
+const usd=v=>isFinite(v)?'$'+Math.round(v).toLocaleString('en-US'):'—';
+const usd0=v=>isFinite(v)?(v<0?'−$':'$')+Math.abs(Math.round(v)).toLocaleString('en-US'):'—';
+const psf=v=>isFinite(v)?'$'+v.toFixed(2):'—';
+const sf=v=>isFinite(v)?Math.round(v).toLocaleString('en-US'):'—';
+const mi=v=>isFinite(v)?v.toFixed(1)+' mi':'—';
+const valid=r=>num(r.price)>0&&num(r.sqft)>0;
+const median=a=>{const v=a.filter(isFinite).sort((x,y)=>x-y),n=v.length;return n?(n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2):NaN};
+const rng=(a,fmt)=>{const v=a.filter(isFinite);if(!v.length)return '—';const lo=Math.min(...v),hi=Math.max(...v);return lo===hi?fmt(lo):fmt(lo)+'–'+fmt(hi)};
+const rlabel=()=>`${S.radius} mile${S.radius==='1'?'':'s'}`;
+const htLabel=()=>htf==='all'?'all home types':htf;
+const plural=(n,w,p)=>`${n} ${n===1?w:(p||w+'s')}`;
+const sel=k=>window.CSS&&CSS.escape?CSS.escape(k):String(k).replace(/["\\]/g,'\\$&');
+
+/* ---------- geography ---------- */
+function parseLL(a){const m=String(a??'').match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);if(!m)return null;const lat=+m[1],lon=+m[2];return Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon}:null}
+function hav(a,b,c,d){const r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 3958.8*2*Math.asin(Math.min(1,Math.sqrt(h)))}
+const siteOK=()=>isFinite(S.site.lat)&&isFinite(S.site.lon);
+
+/* Nominatim: one request at a time, at least 1.1 s apart, every answer cached by address */
+let chain=Promise.resolve(),lastReq=0;
+function geocode(addr){
+  const k=norm(addr);if(G[k])return Promise.resolve(G[k]);
+  const job=chain.then(async()=>{
+    if(G[k])return G[k];
+    const wait=1100-(Date.now()-lastReq);if(wait>0)await new Promise(r=>setTimeout(r,wait));
+    lastReq=Date.now();
+    let res;try{res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q='+encodeURIComponent(addr.trim()),{headers:{Accept:'application/json'}})}
+    catch(e){return {err:'the lookup service could not be reached (check your connection)'}}
+    if(!res.ok)return {err:`the lookup service answered ${res.status}${res.status===429||res.status===403?' (busy or blocked — wait a minute and try again)':''}`};
+    let j;try{j=await res.json()}catch(e){return {err:'the lookup service sent an unreadable answer'}}
+    const r=j&&j[0]?{lat:+j[0].lat,lon:+j[0].lon,label:j[0].display_name}:{nf:true};
+    G[k]=r;saveG();return r;
+  });
+  chain=job.catch(()=>{});return job;
+}
+
+/* ---------- communities ---------- */
+const rowsOf=k=>S.comps.filter(c=>ckey(c)===k);
+const firstOf=(k,f)=>{const r=S.comps.find(c=>ckey(c)===k&&String(c[f]??'').trim());return r?r[f]:''};
+const commAddress=k=>firstOf(k,'address');
+let CMAP={};const colorOf=k=>CMAP[k]||'var(--k0)'; /* the 7 nearest communities of the filtered home type get a color; the rest are gray */
+function communities(){
+  const m=new Map();
+  for(const c of S.comps){const k=ckey(c);if(!m.has(k))m.set(k,{k,name:String(c.community||'').trim()||'(no community)',rows:[]});m.get(k).rows.push(c)}
+  for(const g of m.values()){
+    g.builder=firstOf(g.k,'builder');g.ht=normHT(firstOf(g.k,'homeType'));g.match=htf==='all'||g.ht===htf;
+    g.addr=commAddress(g.k);g.loc=S.locs[g.k];g.ok=!!(g.loc&&g.loc.status==='ok');
+    g.dist=g.ok&&siteOK()?hav(S.site.lat,S.site.lon,g.loc.lat,g.loc.lon):NaN;
+    g.def=defaultIn(g);g.on=g.match&&(g.k in over?over[g.k]:g.def);
+    const v=g.rows.filter(valid);g.valid=v;
+    g.sfR=rng(v.map(r=>num(r.sqft)),sf);g.prR=rng(v.map(r=>num(r.price)),usd);g.mpsf=median(v.map(r=>num(r.price)/num(r.sqft)));
+  }
+  const out=[...m.values()].sort((a,b)=>(isFinite(a.dist)?a.dist:1e9)-(isFinite(b.dist)?b.dist:1e9)||a.name.localeCompare(b.name));
+  CMAP={};out.filter(g=>g.match).slice(0,7).forEach((g,i)=>CMAP[g.k]=`var(--k${i+1})`);
+  for(const g of out)g.color=colorOf(g.k);
+  return out;
+}
+function defaultIn(g){if(!siteOK())return true;if(!g.ok)return false;return g.dist<=+S.radius}
+function selected(){const on=new Set(communities().filter(g=>g.on).map(g=>g.k));return S.comps.filter(c=>valid(c)&&on.has(ckey(c)))}
+function setOn(k,v){const g=communities().find(x=>x.k===k);if(!g)return;if(v===g.def)delete over[k];else over[k]=v;refreshAll()}
+function locStatus(g){
+  if(!g.addr&&!g.ok)return {t:'No address',bad:false};
+  const L=g.loc;if(!L)return {t:'Not located yet',bad:false};
+  if(L.status==='pending')return {t:'Locating…',bad:false};
+  if(L.status==='nf')return {t:'Address not found',bad:true};
+  if(L.status==='err')return {t:'Lookup failed',bad:true};
+  return {t:siteOK()?mi(g.dist):'Located',bad:false,pin:L.src==='pin'};
+}
+
+async function resolveComm(k){
+  const addr=commAddress(k),q=norm(addr),L=S.locs[k];
+  if(!q){if(L&&L.src!=='pin')delete S.locs[k];return}
+  if(L&&L.q===q&&(L.status==='ok'||L.status==='nf'))return;
+  const ll=parseLL(addr);
+  if(ll){S.locs[k]={...ll,q,label:'Coordinates entered',src:'coords',status:'ok'};return}
+  S.locs[k]={status:'pending',q};refreshAll();
+  const r=await geocode(addr);
+  if(norm(commAddress(k))!==q)return;
+  S.locs[k]=r.lat!==undefined?{lat:r.lat,lon:r.lon,q,label:r.label,src:'geocode',status:'ok'}:r.nf?{status:'nf',q}:{status:'err',q,err:r.err};
+}
+let running=false,again=false;
+async function ensureLocs(){
+  if(running){again=true;return}running=true;
+  do{again=false;
+    const keys=[...new Set(S.comps.map(ckey))];
+    const todo=keys.filter(k=>{const a=commAddress(k),L=S.locs[k];return norm(a)&&!(L&&L.q===norm(a)&&(L.status==='ok'||L.status==='nf'))});
+    const net=todo.filter(k=>!parseLL(commAddress(k))&&!G[norm(commAddress(k))]).length;let n=0;
+    for(const k of todo){if(!parseLL(commAddress(k))&&!G[norm(commAddress(k))]){n++;$('msg').textContent=`Locating community ${n} of ${net}…`}
+      await resolveComm(k);save();refreshAll()}
+    const bad=communities().filter(g=>g.loc&&(g.loc.status==='nf'||g.loc.status==='err'));
+    if(todo.length)$('msg').innerHTML=bad.length?`<span class="err">${bad.length===1?'1 community address':bad.length+' community addresses'} couldn't be found: ${bad.map(g=>esc(g.name)).join(', ')}.</span> Open the community and use “Set on map”, or type its lat, lon.`:`All community addresses located.`;
+  }while(again);
+  running=false;
+}
+
+/* ---------- subject site ---------- */
+async function locateSite(addr){
+  addr=addr.trim();S.site.address=addr;save();
+  if(!addr){siteErr='Enter an address, or use Set on map.';renderSite();return}
+  const ll=parseLL(addr);
+  if(ll){setSite(ll.lat,ll.lon,'Coordinates entered','coords');return}
+  siteErr='';$('siteMsg').classList.remove('err');$('siteMsg').textContent='Looking up address…';
+  const r=await geocode(addr);
+  if(norm(S.site.address)!==norm(addr))return;
+  if(r.lat!==undefined){setSite(r.lat,r.lon,r.label,'geocode');return}
+  siteErr=r.nf?`Couldn't find “${addr}”. Check the spelling, add city and state, enter lat, lon, or use Set on map.${siteOK()?' The previous location is still in use.':''}`
+             :`Couldn't look up the address: ${r.err}.${siteOK()?' The previous location is still in use.':''}`;
+  renderSite();
+}
+function setSite(lat,lon,label,src){S.site={...S.site,lat,lon,label,src};siteErr='';over={};fitNext=true;save();refreshAll()}
+function renderSite(){
+  const m=$('siteMsg'),inp=$('siteAddr');if(document.activeElement!==inp)inp.value=S.site.address||'';
+  if(siteErr){m.classList.add('err');m.textContent=siteErr;return}
+  m.classList.remove('err');
+  m.innerHTML=siteOK()?'<span class="ok" aria-hidden="true">✓</span>'+esc(S.site.src==='pin'?`Subject pin placed by hand at ${ll2s(S.site.lat,S.site.lon)}`:`Subject located: ${S.site.label} · ${ll2s(S.site.lat,S.site.lon)}`):'Enter the subject site address to measure distances.';
+}
+
+/* ---------- map ---------- */
+let map=null,layer=null,markers={};
+if(window.L){
+  map=L.map('map',{scrollWheelZoom:false}).setView(siteOK()?[S.site.lat,S.site.lon]:[35.78,-78.64],11);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+  layer=L.layerGroup().addTo(map);
+  map.on('click',e=>{if(placing){setLoc(placing,e.latlng.lat,e.latlng.lng);stopPlace()}});
+}else $('map').innerHTML='<p class="nomap">The map could not load. Check that the vendor/leaflet folder was deployed with this page. Everything else still works.</p>';
+const icon=(cls,color)=>L.divIcon({className:'pin '+cls,html:`<span style="${color?'background:'+color:''}"></span>`,iconSize:[18,18],iconAnchor:[9,9],popupAnchor:[0,-10]});
+function renderMap(){
+  if(!map)return;layer.clearLayers();markers={};
+  const gs=communities().filter(g=>g.match),pts=[];
+  if(siteOK()){
+    const c=[S.site.lat,S.site.lon];pts.push(c);
+    L.circle(c,{radius:+S.radius*1609.344,className:'rcircle',interactive:false}).addTo(layer);
+    L.marker(c,{icon:icon('sd'),draggable:true,zIndexOffset:1000,title:'Subject site'}).bindPopup(`<b>Subject site</b><br>${esc(S.site.label||'')}<br><span style="color:#666">Drag pin to adjust</span>`)
+      .on('dragend',e=>{const p=e.target.getLatLng();setLoc('site',p.lat,p.lng)}).addTo(layer);
+  }
+  for(const g of gs){if(!g.ok)continue;const p=[g.loc.lat,g.loc.lon];pts.push(p);
+    markers[g.k]=L.marker(p,{icon:icon(g.on?'':'off',g.color),draggable:true,title:g.name}).bindPopup(
+      `<b>${esc(g.name)}</b><br>${esc(g.builder||'Builder not entered')} · ${esc(g.ht)}<br>${isFinite(g.dist)?mi(g.dist)+' from subject':'Distance unknown'} · ${plural(g.rows.length,'plan')}${g.loc.src==='pin'?' · pin placed by hand':''}
+       <label class="inc"><input type="checkbox" data-inc="${esc(g.k)}" ${g.on?'checked':''}> Include in CMA</label><span style="color:#666">Drag pin to adjust</span>`)
+      .on('dragend',e=>{const q=e.target.getLatLng();setLoc(g.k,q.lat,q.lng)}).addTo(layer);
+  }
+  if(fitNext&&pts.length){fitNext=false;
+    if(siteOK())map.fitBounds(L.latLng(S.site.lat,S.site.lon).toBounds(+S.radius*1609.344*2.2));
+    else if(pts.length>1)map.fitBounds(L.latLngBounds(pts),{padding:[30,30],maxZoom:14});else map.setView(pts[0],13)}
+  if(reopenK&&markers[reopenK])markers[reopenK].openPopup();
+  reopenK=null;
+}
+$('map').addEventListener('change',e=>{const k=e.target.dataset.inc;if(k===undefined)return;reopenK=k;setOn(k,e.target.checked)});
+function setLoc(target,lat,lon){
+  if(target==='site'){S.site.address=ll2s(lat,lon);siteErr='';const i=$('siteAddr');if(document.activeElement===i)i.blur();setSite(lat,lon,'Pin placed by hand','pin');return}
+  S.locs[target]={lat,lon,q:norm(commAddress(target)),label:'Pin placed by hand',src:'pin',status:'ok'};save();refreshAll();
+  const g=communities().find(x=>x.k===target);if(g)$('msg').textContent=`Saved pin for ${g.name} at ${ll2s(lat,lon)}.`;
+}
+function startPlace(target,name){
+  if(!map)return;placing=target;$('map').classList.add('placing');
+  $('bannerText').textContent=`Click the map to place ${name}`;$('banner').style.display='flex';
+  $('map').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+function stopPlace(){placing=null;$('map').classList.remove('placing');$('banner').style.display='none'}
+$('bannerCancel').onclick=stopPlace;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&placing)stopPlace()});
+$('siteSet').onclick=()=>startPlace('site','the subject site');
+
+/* ---------- community table ---------- */
+const NC=10;
+const T=$('ctable');
+function focusKey(){const a=document.activeElement;if(!a||!T.contains(a))return null;
+  const s=a.dataset.i!==undefined&&a.dataset.f?`[data-i="${a.dataset.i}"][data-f="${a.dataset.f}"]`:a.dataset.cf?`[data-cf="${a.dataset.cf}"][data-k="${sel(a.dataset.k)}"]`:null;
+  return s?{s,a:a.selectionStart,b:a.selectionEnd}:null}
+function restoreFocus(f){if(!f)return;const el=T.querySelector(f.s);if(el){el.focus({preventScroll:true});try{el.setSelectionRange(f.a,f.b)}catch(e){}}}
+function summaryCells(g,dim){
+  const st=locStatus(g),open=expanded.has(g.k);
+  return `<td class="ck"><input type="checkbox" data-on="${esc(g.k)}" ${g.on?'checked':''} ${dim?'disabled':''} aria-label="Include ${esc(g.name)} in CMA"></td>
+  <td><button type="button" class="exp" aria-expanded="${open}"><span class="dot" style="background:${g.color}"></span>${esc(g.name)}</button></td>
+  <td class="nw">${esc(g.builder||'—')}</td><td class="nw">${esc(g.ht)}</td>
+  <td class="n ${st.bad?'err':''}">${esc(st.t)}</td><td class="n">${g.rows.length}</td><td class="n">${esc(g.sfR)}</td><td class="n">${esc(g.prR)}</td><td class="n">${psf(g.mpsf)}</td>
+  <td class="chev" aria-hidden="true">${open?'▾':'▸'}</td>`;
+}
+function planRow(r,i){
+  const h=srcHref(r.source),pf=valid(r)?psf(num(r.price)/num(r.sqft)):'—';
+  return `<tr><td><input data-i="${i}" data-f="line" value="${esc(r.line)}" aria-label="Product line" placeholder="e.g. 50'"></td>
+  <td><input data-i="${i}" data-f="plan" value="${esc(r.plan)}" aria-label="Plan name"></td>
+  <td><input class="n" data-i="${i}" data-f="sqft" inputmode="decimal" value="${esc(r.sqft)}" aria-label="Square footage"></td>
+  <td><input class="n" data-i="${i}" data-f="price" inputmode="decimal" value="${esc(isFinite(num(r.price))?num(r.price).toLocaleString('en-US'):r.price)}" aria-label="Base price"></td>
+  <td class="n" data-psf="${i}">${pf}</td>
+  <td><div class="src"><input type="url" data-i="${i}" data-f="source" value="${esc(r.source)}" placeholder="Builder page URL" aria-label="Source URL"><a class="view" ${h?`href="${esc(h)}"`:'hidden'} target="_blank" rel="noopener noreferrer">View</a></div></td>
+  <td><button type="button" class="del" data-del="${i}" aria-label="Delete plan">×</button></td></tr>`;
+}
+function panel(g){
+  const st=locStatus(g),idx=S.comps.map((c,i)=>[c,i]).filter(([c])=>ckey(c)===g.k)
+    .sort((a,b)=>String(a[0].line||'').localeCompare(String(b[0].line||''),undefined,{numeric:true})||(num(a[0].sqft)||0)-(num(b[0].sqft)||0));
+  const k=esc(g.k);
+  return `<div class="cfields">
+    <label>Community<input data-cf="community" data-k="${k}" value="${esc(g.name==='(no community)'?'':g.name)}" autocomplete="off"></label>
+    <label>Builder<input data-cf="builder" data-k="${k}" value="${esc(g.builder)}" autocomplete="off"></label>
+    <label>Home type<select data-cf="homeType" data-k="${k}">${HT.map(t=>`<option ${t===g.ht?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label>Community address<input data-cf="address" data-k="${k}" class="${st.bad?'bad':''}" value="${esc(g.addr)}" placeholder="Sales center or model address from builder website" autocomplete="off"></label>
+  </div>
+  <div class="locline"><span class="${st.bad?'err':''}">${g.ok?`Located${isFinite(g.dist)?' · '+mi(g.dist)+' from subject':''}${st.pin?' · pin placed by hand':g.loc&&g.loc.label?' · '+esc(g.loc.label):''}`:esc(st.t)+(st.bad?'. Fix the address, type lat, lon, or set it on the map.':'')}</span>
+    <button type="button" class="sm" data-place="${k}">${g.ok?'Move pin on map':'Set on map'}</button></div>
+  <div class="scroll"><table class="plans edit"><thead><tr><th>Product line</th><th>Plan name</th><th class="n">Sq ft</th><th class="n">Base price</th><th class="n">$/sf</th><th>Source</th><th><span class="sr-only">Delete</span></th></tr></thead>
+  <tbody>${idx.map(([r,i])=>planRow(r,i)).join('')}</tbody></table></div>
+  <div class="bar"><button type="button" data-addplan="${k}">+ Add plan</button><span class="sp"></span><button type="button" class="danger" data-delcomm="${k}">Delete community</button></div>`;
+}
+function cbody(g,dim){
+  return `<tbody class="cg${dim?' dim':''}${g.on?'':' off'}" data-k="${esc(g.k)}" style="--gc:${g.color}"><tr class="crow">${summaryCells(g,dim)}</tr>${expanded.has(g.k)?`<tr class="cdet"><td colspan="${NC}">${panel(g)}</td></tr>`:''}</tbody>`;
+}
+function renderTable(){
+  const fk=focusKey(),gs=communities(),m=gs.filter(g=>g.match),o=gs.filter(g=>!g.match);
+  let h=`<thead><tr><th class="ck"><span class="sr-only">Include</span>✓</th><th>Community</th><th>Builder</th><th>Home type</th><th class="n">Distance</th><th class="n">Plans</th><th class="n">Sq ft</th><th class="n">Base price</th><th class="n">Median $/sf</th><th><span class="sr-only">Details</span></th></tr></thead>`;
+  let div=false;
+  for(const g of m){if(!div&&siteOK()&&(!g.ok||g.dist>+S.radius)){div=true;h+=`<tbody class="divr"><tr><td colspan="${NC}">Outside ${S.radius} mi${m.some(x=>!x.ok)?' or not located':''}</td></tr></tbody>`}h+=cbody(g,false)}
+  if(!m.length)h+=`<tbody><tr><td colspan="${NC}" class="empty">No ${htf==='all'?'':esc(htf.toLowerCase())+' '}communities yet. Add one or upload a CSV.</td></tr></tbody>`;
+  if(o.length){h+=`<tbody class="othr"><tr><td colspan="${NC}"><button type="button" id="othToggle" aria-expanded="${othOpen}">${othOpen?'▾':'▸'} Other home types (${o.length})</button> <span>Not counted while the filter is ${esc(htLabel())}.</span></td></tr></tbody>`;
+    if(othOpen)for(const g of o)h+=cbody(g,true)}
+  T.innerHTML=h;restoreFocus(fk);
+  const on=m.filter(g=>g.on).length;
+  $('selSummary').textContent=`${on} of ${plural(m.length,'community','communities')} included${Object.keys(over).length?' · adjusted by hand':''}${o.length?` · ${o.length} other home type${o.length===1?'':'s'} not counted`:''}`;
+  const all=gs.length&&gs.every(g=>expanded.has(g.k));$('expAll').textContent=all?'Collapse all':'Expand all';
+}
+function updateRow(k){const tb=T.querySelector(`tbody.cg[data-k="${sel(k)}"]`),g=communities().find(x=>x.k===k);if(tb&&g)tb.querySelector('.crow').innerHTML=summaryCells(g,!g.match)}
+function srcHref(v){v=String(v??'').trim();if(!v)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;try{const u=new URL(v);return /^https?:$/.test(u.protocol)&&u.hostname.includes('.')?u.href:''}catch(e){return ''}}
+const NUMF=['price','sqft'];
+T.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('#othToggle')){othOpen=!othOpen;renderTable();return}
+  const b=t.closest('[data-place],[data-addplan],[data-delcomm],[data-del]');
+  if(b){const d=b.dataset;
+    if(d.place!==undefined){const g=communities().find(x=>x.k===d.place);startPlace(d.place,g?g.name:'this community')}
+    else if(d.addplan!==undefined)addPlan(d.addplan);
+    else if(d.delcomm!==undefined)delComm(d.delcomm);
+    else{const r=S.comps[+d.del];if(r&&confirm(`Delete plan ${r.plan||'(unnamed)'}?`)){S.comps.splice(+d.del,1);save();refreshAll()}}
+    return}
+  const row=t.closest('tr.crow');
+  if(row&&!t.closest('input,select,a')){const k=row.parentNode.dataset.k;expanded.has(k)?expanded.delete(k):expanded.add(k);renderTable()}
+});
+T.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.on!==undefined){setOn(t.dataset.on,t.checked);return}
+  if(t.dataset.cf){setCommField(t.dataset.k,t.dataset.cf,t.value);return}
+  if(t.dataset.f){save();refreshAll()}
+});
+T.addEventListener('input',e=>{const t=e.target;if(t.dataset.f===undefined||t.dataset.i===undefined)return;
+  const r=S.comps[+t.dataset.i],f=t.dataset.f;if(!r)return;
+  r[f]=NUMF.includes(f)?(t.value.trim()===''?'':num(t.value)):t.value;
+  t.classList.toggle('bad',NUMF.includes(f)&&t.value.trim()!==''&&!isFinite(num(t.value)));
+  if(f==='source'){const v=t.parentNode.querySelector('.view'),h=srcHref(t.value);if(h)v.href=h;else v.removeAttribute('href');v.hidden=!h;save();return}
+  const pc=T.querySelector(`[data-psf="${t.dataset.i}"]`);if(pc)pc.textContent=valid(r)?psf(num(r.price)/num(r.sqft)):'—';
+  save();updateRow(ckey(r));renderOutputs()});
+function setCommField(k,f,v){
+  const rows=rowsOf(k);if(!rows.length)return;
+  if(f==='community'){
+    v=v.trim();const nk=norm(v)||'(no community)';
+    if(nk!==k){
+      const ex=S.comps.find(c=>ckey(c)===nk);
+      if(ex)for(const r of rows){r.address=ex.address;r.builder=ex.builder;r.homeType=ex.homeType}
+      else if(S.locs[k])S.locs[nk]=S.locs[k];
+      delete S.locs[k];if(k in over){over[nk]=over[k];delete over[k]}if(expanded.has(k)){expanded.delete(k);expanded.add(nk)}
+    }
+    rows.forEach(r=>r.community=v);
+  }else rows.forEach(r=>r[f]=f==='homeType'?normHT(v):v);
+  save();refreshAll();if(f==='address'||f==='community')ensureLocs();
+  if(f==='homeType'&&htf!=='all'&&normHT(v)!==htf)$('msg').textContent=`${rows[0].community||'This community'} is now ${normHT(v)} and moved to “Other home types”.`;
+}
+function addPlan(k){
+  const f=rowsOf(k)[0]||{};
+  S.comps.push({community:f.community||'',builder:f.builder||'',homeType:f.homeType||'Single-family',address:f.address||'',line:'',plan:'',price:'',sqft:'',source:''});
+  expanded.add(k);save();refreshAll();T.querySelector(`[data-i="${S.comps.length-1}"][data-f="line"]`)?.focus();
+}
+function delComm(k){
+  const rows=rowsOf(k);if(!rows.length)return;
+  if(!confirm(`Delete ${rows[0].community||'this community'} and its ${plural(rows.length,'plan')}? This can't be undone.`))return;
+  S.comps=S.comps.filter(c=>ckey(c)!==k);delete S.locs[k];delete over[k];expanded.delete(k);save();refreshAll();
+  $('msg').textContent=`Deleted ${rows[0].community||'community'} and ${plural(rows.length,'plan')}.`;
+}
+$('addComm').onclick=()=>{
+  let name='New community',n=1;while(S.comps.some(c=>ckey(c)===norm(name)))name=`New community ${++n}`;
+  S.comps.push({community:name,builder:'',homeType:htf==='all'?S.subjInfo.homeType:htf,address:'',line:'',plan:'',price:'',sqft:'',source:''});
+  const k=norm(name);expanded.add(k);save();refreshAll();
+  const el=T.querySelector(`[data-cf="community"][data-k="${sel(k)}"]`);if(el){el.scrollIntoView({block:'center'});el.focus();el.select()}
+};
+$('expAll').onclick=()=>{const gs=communities();if(gs.length&&gs.every(g=>expanded.has(g.k)))expanded.clear();else{gs.forEach(g=>expanded.add(g.k));if(gs.some(g=>!g.match))othOpen=true}renderTable()};
+$('resetSel').onclick=()=>{over={};refreshAll()};
+
+/* ---------- outputs ---------- */
+function fit(pts){
+  const n=pts.length;if(n<2)return null;
+  const mx=pts.reduce((a,p)=>a+p.x,0)/n,my=pts.reduce((a,p)=>a+p.y,0)/n;
+  let sxx=0,sxy=0;for(const p of pts){sxx+=(p.x-mx)**2;sxy+=(p.x-mx)*(p.y-my)}
+  if(sxx===0)return null;
+  const m=sxy/sxx,b=my-m*mx;return {m,b,n,at:x=>m*x+b};
+}
+function renderOutputs(){
+  const comps=selected(),subs=S.subj.filter(valid),gs=communities(),onG=gs.filter(g=>g.on&&g.valid.length);
+  const Tr=fit(comps.map(c=>({x:num(c.sqft),y:num(c.price)})));
+  const hand=Object.keys(over).length>0,cw=plural(onG.length,'community','communities');
+  let head=`${plural(comps.length,'comp plan')} in ${onG.length} included ${onG.length===1?'community':'communities'}.`;
+  if(Tr&&subs.length){const d=subs.map(s=>(num(s.price)-Tr.at(num(s.sqft)))/Tr.at(num(s.sqft)));const a=d.reduce((x,y)=>x+y,0)/d.length;
+    head=`Subject plans sit ${Math.abs(a*100).toFixed(1)}% ${a>=0?'above':'below'} the comp trend on average, across ${onG.length} included ${onG.length===1?'community':'communities'}.`}
+  $('headline').textContent=head;
+  const si=S.subjInfo;
+  $('printmeta').textContent=`Subject: ${[si.community,si.builder].filter(Boolean).join(' · ')||'—'} (${si.homeType}) · Site: ${S.site.address||'—'}${S.site.label&&S.site.label!==S.site.address?' ('+S.site.label+')':''} · Radius: ${rlabel()}${hand?', adjusted by hand':''} · Home type: ${htLabel()} · Prepared ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})} · Source: builders' published base pricing; straight-line distances`;
+  const P=r=>num(r.price),F=r=>num(r.sqft),PF=r=>num(r.price)/num(r.sqft);
+  $('kpis').innerHTML=[['Median base price',P,usd],['Median square footage',F,v=>isFinite(v)?sf(v)+' sf':'—'],['Median price per sq ft',PF,psf]].map(([l,f,fmt])=>{
+    const c=median(comps.map(f)),sv=median(subs.map(f)),d=(sv-c)/c*100;
+    return `<div class="kpi"><span>${l}, included comps</span><b>${esc(fmt(c))}</b><small><span>Subject median <strong>${esc(fmt(sv))}</strong></span>${isFinite(d)?`<span class="badge ${d>=0?'up':'dn'}">${d>=0?'+':'−'}${Math.abs(d).toFixed(1)}% vs. comps</span>`:''}</small></div>`}).join('');
+  $('count').textContent=`${plural(comps.length,'comp plan')} in ${onG.length} included ${onG.length===1?'community':'communities'} · ${htLabel()} · radius ${rlabel()}${hand?' (adjusted by hand)':''} · ${plural(subs.length,'subject plan')}`;
+
+  $('vsTrend').innerHTML=!subs.length?'<p class="empty">Add subject plans under Subject product to compare them with the comp trend.</p>':
+    `${Tr?'':'<p class="empty">Include at least 2 comps with different square footage to fit a trend line.</p>'}
+    <div class="scroll"><table><thead><tr><th>Plan</th><th>Product line</th><th class="n">Sq ft</th><th class="n">Base price</th><th class="n">$/sf</th><th class="n">Trend price</th><th class="n">vs. trend</th><th class="n">%</th></tr></thead><tbody>
+    ${subs.slice().sort((a,b)=>num(a.sqft)-num(b.sqft)).map(s=>{const p=Tr?Tr.at(num(s.sqft)):NaN,d=num(s.price)-p,pc=d/p*100;
+      return `<tr class="subj"><td class="nw"><span class="dia"></span>${esc(s.plan||'Unnamed')}</td><td class="nw">${esc(s.line||'—')}</td><td class="n">${sf(num(s.sqft))}</td><td class="n">${usd(num(s.price))}</td><td class="n">${psf(num(s.price)/num(s.sqft))}</td><td class="n">${usd(p)}</td><td class="n">${isFinite(d)?(d>=0?'+':'')+usd0(d):'—'}</td><td class="n">${isFinite(pc)?(pc>=0?'+':'−')+Math.abs(pc).toFixed(1)+'% '+(pc>=0?'above':'below'):'—'}</td></tr>`}).join('')}
+    </tbody></table></div>${Tr?`<p class="note" style="margin:4px 0 0">Trend: price = $${Math.round(Tr.m).toLocaleString()} × sq ft ${Tr.b>=0?'+':'−'} $${Math.abs(Math.round(Tr.b)).toLocaleString()} (least squares, n = ${Tr.n}).</p>`:''}`;
+  renderPrint(onG);
+  draw();
+}
+function renderPrint(onG){
+  const det=$('pdetail').checked;
+  $('printTbl').innerHTML=!onG.length?'<p class="empty">No communities included.</p>':
+  `<table><thead><tr><th>Community</th><th>Builder</th><th>Home type</th><th class="n">Distance</th><th class="n">Plans</th><th class="n">Sq ft</th><th class="n">Base price</th><th class="n">Median $/sf</th></tr></thead><tbody>${
+    onG.map(g=>`<tr class="pc"><td class="nw"><span class="dot" style="background:${g.color}"></span><b>${esc(g.name)}</b></td><td class="nw">${esc(g.builder)}</td><td>${esc(g.ht)}</td><td class="n">${mi(g.dist)}</td><td class="n">${g.rows.length}</td><td class="n">${esc(g.sfR)}</td><td class="n">${esc(g.prR)}</td><td class="n">${psf(g.mpsf)}</td></tr>${
+      det?g.valid.slice().sort((a,b)=>String(a.line||'').localeCompare(String(b.line||''),undefined,{numeric:true})||num(a.sqft)-num(b.sqft)).map(r=>`<tr class="pp"><td colspan="5" style="padding-left:18px">${r.line?esc(r.line)+' · ':''}${esc(r.plan)}</td><td class="n">${sf(num(r.sqft))}</td><td class="n">${usd(num(r.price))}</td><td class="n">${psf(num(r.price)/num(r.sqft))}</td></tr>`).join(''):''}`).join('')}</tbody></table>`;
+}
+$('pdetail').addEventListener('change',renderOutputs);
+
+/* ---------- chart ---------- */
+const svg=$('chart'),tip=$('tip'),fig=$('fig');
+const DASH=['','7 4','2 4'],SHAPE=['c','s','t'],SHAPEN=['circle','square','triangle'];
+function ticks(lo,hi,n){const span=hi-lo,raw=span/n,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(m=>m*p).find(s=>s>=raw);const out=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)out.push(v);return{out,st}}
+function seriesOf(rows,color,subj,k){
+  const m=new Map();for(const r of rows){const l=norm(r.line);if(!m.has(l))m.set(l,{line:String(r.line||'').trim(),rows:[]});m.get(l).rows.push(r)}
+  const arr=[...m.values()].map(s=>({...s,rows:s.rows.slice().sort((a,b)=>num(a.sqft)-num(b.sqft))})).sort((a,b)=>num(a.rows[0].sqft)-num(b.rows[0].sqft));
+  return arr.map((s,i)=>({...s,i,color,subj,k,multi:arr.length>1}));
+}
+function mark(shape,x,y,fill){
+  if(shape==='d')return `<rect x="${x-6.5}" y="${y-6.5}" width="13" height="13" transform="rotate(45 ${x} ${y})" fill="${fill}" stroke="var(--bg)" stroke-width="2"/>`;
+  if(shape==='s')return `<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="${fill}" stroke="var(--bg)" stroke-width="2"/>`;
+  if(shape==='t')return `<polygon points="${x},${y-7} ${x+6.5},${y+5} ${x-6.5},${y+5}" fill="${fill}" stroke="var(--bg)" stroke-width="2"/>`;
+  return `<circle cx="${x}" cy="${y}" r="5.5" fill="${fill}" stroke="var(--bg)" stroke-width="2"/>`;
+}
+function renderLegend(gs,subs,Tr,anyMulti){
+  const items=gs.filter(g=>g.match&&g.valid.length).map(g=>`<button type="button" class="lg${g.on?'':' off'}" data-lk="${esc(g.k)}" aria-pressed="${g.on}" title="${g.on?'Click to exclude':'Click to include'}"><i class="ln" style="color:${g.color}"></i><span class="t">${esc(g.name)}</span></button>`);
+  if(subs.length)items.push(`<span style="color:var(--subj)"><i class="ln sd"></i><span style="color:var(--ink)"><b>${esc(S.subjInfo.community||'Subject')}</b>&nbsp;(subject)</span></span>`);
+  if(Tr)items.push(`<span><i style="width:22px;height:0;border-top:2px dashed var(--trend)"></i>Overall comp trend</span>`);
+  $('legend').innerHTML=items.join('');
+  $('lnote').textContent=`Click a community to include or exclude it.${anyMulti?' Each product line has its own line — solid with circles, dashed with squares, dotted with triangles — labeled at its right end.':''}`;
+}
+$('legend').addEventListener('click',e=>{const b=e.target.closest('[data-lk]');if(!b)return;const g=communities().find(x=>x.k===b.dataset.lk);if(g)setOn(g.k,!g.on)});
+const PRINT_W=1050,PRINT_H=341; /* same shape as the 7.7in x 2.5in print box, drawn larger so labels print near table size */
+function draw(pw,ph){
+  const W=pw||svg.clientWidth,H=ph||svg.clientHeight;
+  const gs=communities(),comps=selected(),subs=S.subj.filter(valid);
+  const Tr=fit(comps.map(c=>({x:num(c.sqft),y:num(c.price)})));
+  const series=[];
+  for(const g of gs)if(g.on){const rows=comps.filter(c=>ckey(c)===g.k);if(rows.length)series.push(...seriesOf(rows,g.color,false,g.k))}
+  if(subs.length)series.push(...seriesOf(subs,'var(--subj)',true,null));
+  renderLegend(gs,subs,Tr,series.some(s=>s.multi));
+  if(!W||!H)return;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const pts=series.flatMap(s=>s.rows.map(r=>({r,s})));
+  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--ink2)" font-size="15">No included comps or subject plans to plot.</text>`;return}
+  const narrow=W<520,m={l:narrow?52:68,r:narrow?16:44,t:14,b:42};
+  const xs=pts.map(p=>num(p.r.sqft)),ys=pts.map(p=>num(p.r.price));
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const px=(x1-x0||500)*.08,py=(y1-y0||50000)*.1;x0-=px;x1+=px;y0-=py;y1+=py;
+  const xt=ticks(x0,x1,narrow?4:7),yt=ticks(y0,y1,6);
+  x0=Math.floor(x0/xt.st)*xt.st;x1=Math.ceil(x1/xt.st)*xt.st;y0=Math.floor(y0/yt.st)*yt.st;y1=Math.ceil(y1/yt.st)*yt.st;
+  const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
+  const xT=ticks(x0,x1,narrow?4:7).out,yT=ticks(y0,y1,6).out;
+  const yl=v=>v>=1e6?'$'+(v/1e6).toFixed(2).replace(/\.?0+$/,'')+'M':'$'+Math.round(v/1000)+'k';
+  let h=`<g font-size="12" fill="var(--ink2)">`;
+  h+=yT.map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${yl(v)}</text>`).join('');
+  h+=xT.map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="${H-m.b}" y2="${H-m.b+5}" stroke="var(--line)"/><text x="${X(v)}" y="${H-m.b+19}" text-anchor="middle">${v.toLocaleString('en-US')}</text>`).join('');
+  h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="var(--ink2)"/>`;
+  h+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle">Square footage</text>`;
+  if(!narrow)h+=`<text transform="translate(13 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle">Base price</text>`;
+  h+='</g>';
+  if(Tr){h+=`<clipPath id="cp"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}"/></clipPath><line clip-path="url(#cp)" x1="${X(x0)}" y1="${Y(Tr.at(x0))}" x2="${X(x1)}" y2="${Y(Tr.at(x1))}" stroke="var(--trend)" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+    for(const s of subs){const x=X(num(s.sqft));h+=`<line x1="${x}" x2="${x}" y1="${Y(num(s.price))}" y2="${Y(Tr.at(num(s.sqft)))}" stroke="var(--subj)" stroke-width="1.5" stroke-dasharray="2 3" opacity=".7"/>`}}
+  let lbl='';
+  for(const s of series){
+    const dash=DASH[s.i%3];
+    if(s.rows.length>1)h+=`<polyline points="${s.rows.map(r=>X(num(r.sqft))+','+Y(num(r.price))).join(' ')}" fill="none" stroke="${s.color}" stroke-width="2" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(s.multi&&s.line&&!narrow){const r=s.rows[s.rows.length-1];lbl+=`<text x="${X(num(r.sqft))+9}" y="${Y(num(r.price))+4}" font-size="11" font-weight="600" fill="var(--ink2)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${esc(s.line)}</text>`}
+  }
+  pts.forEach(({r,s},i)=>{const x=X(num(r.sqft)),y=Y(num(r.price));
+    h+=mark(s.subj?'d':SHAPE[s.i%3],x,y,s.color);
+    if(s.subj&&!narrow){const lw=String(r.plan).length*7+4,opts=[[12,-10,'start'],[12,20,'start'],[-12,-10,'end'],[-12,20,'end']];
+      const cost=([dx,dy,a])=>{const lx=a==='start'?x+dx:x+dx-lw,ly=y+dy-12;let c=(lx<m.l||lx+lw>W-m.r||ly<0)?1e6:0;
+        for(const q of pts){if(q.r===r)continue;const qx=X(num(q.r.sqft)),qy=Y(num(q.r.price));if(qx>lx-8&&qx<lx+lw+8&&qy>ly-8&&qy<ly+22)c+=100}
+        if(Tr){for(let t=0;t<=1;t+=.05){const tx=lx+t*lw,ty=Y(Tr.at(x0+(tx-m.l)/(W-m.l-m.r)*(x1-x0)));if(ty>ly&&ty<ly+14){c+=10;break}}}return c};
+      const [dx,dy,a]=opts.reduce((b,o)=>cost(o)<cost(b)?o:b);
+      lbl+=`<text x="${x+dx}" y="${y+dy}" text-anchor="${a}" font-size="12" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${esc(r.plan)}</text>`}
+    h+=`<circle class="hit" data-i="${i}" cx="${x}" cy="${y}" r="14" fill="transparent"/>`;});
+  svg.innerHTML=h+lbl;
+  const gm=new Map(gs.map(g=>[g.k,g]));
+  svg.querySelectorAll('.hit').forEach(el=>{
+    const {r,s}=pts[+el.dataset.i];
+    const show=()=>{const pr=num(r.price),q=num(r.sqft);let ex='';if(Tr){const d=pr-Tr.at(q);ex=`<br>${d>=0?'+':''}${usd0(d)} vs. trend (${(d/Tr.at(q)*100).toFixed(1)}%)`}
+      const g=s.k?gm.get(s.k):null,line=String(r.line||'').trim();
+      tip.innerHTML=s.subj?`<b>${esc(S.subjInfo.community||'Subject')} · ${esc(r.plan)}</b><br>${line?esc(line)+' · ':''}Subject<br>${usd(pr)} · ${sf(q)} sf · ${psf(pr/q)}/sf${ex}`
+        :`<b>${esc(g.name)} · ${esc(r.plan)}</b><br>${esc(g.builder)}${line?' · '+esc(line):''} · ${esc(mi(g.dist))}<br>${usd(pr)} · ${sf(q)} sf · ${psf(pr/q)}/sf${ex}`;
+      const cx=+el.getAttribute('cx'),cy=+el.getAttribute('cy');tip.style.opacity=1;
+      const tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(W-tw,cx-tw/2))+'px';tip.style.top=(cy-tip.offsetHeight-14<0?cy+16:cy-tip.offsetHeight-14)+'px'};
+    el.addEventListener('pointerenter',show);el.addEventListener('pointerleave',()=>tip.style.opacity=0);
+  });
+}
+const ro=new ResizeObserver(()=>draw());ro.observe(fig);
+
+/* ---------- subject product ---------- */
+function renderSubj(){
+  const si=S.subjInfo;
+  for(const [id,f] of [['sCommunity','community'],['sBuilder','builder']]){const el=$(id);if(document.activeElement!==el)el.value=si[f]||''}
+  $('sHome').value=si.homeType;
+  $('subjTbl').innerHTML=`<thead><tr><th>Product line</th><th>Plan name</th><th class="n">Sq ft</th><th class="n">Base price</th><th class="n">$/sf</th><th><span class="sr-only">Delete</span></th></tr></thead><tbody>${
+    S.subj.length?S.subj.map((r,i)=>`<tr><td><input data-i="${i}" data-f="line" value="${esc(r.line)}" aria-label="Product line"></td><td><input data-i="${i}" data-f="plan" value="${esc(r.plan)}" aria-label="Plan name"></td>
+      <td><input class="n" data-i="${i}" data-f="sqft" inputmode="decimal" value="${esc(r.sqft)}" aria-label="Square footage"></td><td><input class="n" data-i="${i}" data-f="price" inputmode="decimal" value="${esc(isFinite(num(r.price))?num(r.price).toLocaleString('en-US'):r.price)}" aria-label="Base price"></td>
+      <td class="n" data-spsf="${i}">${valid(r)?psf(num(r.price)/num(r.sqft)):'—'}</td><td><button type="button" class="del" data-sdel="${i}" aria-label="Delete plan">×</button></td></tr>`).join('')
+    :`<tr><td colspan="6" class="empty">No subject plans yet.</td></tr>`}</tbody>`;
+}
+$('subjTbl').addEventListener('input',e=>{const t=e.target;if(!t.dataset.f)return;const r=S.subj[+t.dataset.i],f=t.dataset.f;if(!r)return;
+  r[f]=NUMF.includes(f)?(t.value.trim()===''?'':num(t.value)):t.value;
+  t.classList.toggle('bad',NUMF.includes(f)&&t.value.trim()!==''&&!isFinite(num(t.value)));
+  const pc=$('subjTbl').querySelector(`[data-spsf="${t.dataset.i}"]`);if(pc)pc.textContent=valid(r)?psf(num(r.price)/num(r.sqft)):'—';
+  save();renderOutputs()});
+$('subjTbl').addEventListener('click',e=>{const b=e.target.closest('[data-sdel]');if(!b)return;S.subj.splice(+b.dataset.sdel,1);save();renderSubj();renderOutputs()});
+for(const [id,f] of [['sCommunity','community'],['sBuilder','builder']])$(id).addEventListener('input',e=>{S.subjInfo[f]=e.target.value;save();renderOutputs()});
+$('sHome').addEventListener('change',e=>{S.subjInfo.homeType=normHT(e.target.value);htf=S.subjInfo.homeType;over={};fitNext=true;save();syncSeg();refreshAll()});
+$('addSubj').onclick=()=>{const last=S.subj[S.subj.length-1]||{};S.subj.push({line:last.line||'',plan:'',price:'',sqft:''});save();renderSubj();renderOutputs();$('subjTbl').querySelector(`[data-i="${S.subj.length-1}"][data-f="plan"]`)?.focus()};
+
+/* ---------- controls ---------- */
+$('reset').onclick=()=>{if(!confirm('Replace all communities, subject plans and the subject site with the Knightdale data (builder base prices collected '+DATA_DATE+')?'))return;S={...sampleState(),radius:S.radius};htf=S.subjInfo.homeType;over={};siteErr='';fitNext=true;expanded.clear();stopPlace();save();syncSeg();renderSubj();refreshAll();$('msg').textContent='Knightdale data restored.'};
+document.querySelectorAll('#radius button').forEach(b=>b.onclick=()=>{S.radius=b.dataset.r;over={};fitNext=true;syncSeg();refreshAll()});
+document.querySelectorAll('#htype button').forEach(b=>b.onclick=()=>{htf=b.dataset.h;over={};fitNext=true;syncSeg();refreshAll()});
+function syncSeg(){document.querySelectorAll('#radius button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===S.radius)));document.querySelectorAll('#htype button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.h===htf)))}
+$('siteForm').addEventListener('submit',e=>{e.preventDefault();locateSite($('siteAddr').value)});
+$('print').onclick=()=>window.print();
+addEventListener('beforeprint',()=>{renderOutputs();draw(PRINT_W,PRINT_H)});addEventListener('afterprint',()=>draw());
+
+/* ---------- CSV ---------- */
+const HEAD=['Community','Builder','Home Type','Product Line','Plan Name','Base Price','Square Footage','Address','Source','Latitude','Longitude'];
+const q=v=>/[",\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:String(v);
+$('sample').onclick=()=>{
+  const st=sampleState();
+  const csv=[HEAD,...st.comps.map(c=>{const L=st.locs[ckey(c)];return [c.community,c.builder,c.homeType,c.line,c.plan,c.price,c.sqft,c.address,c.source,L.lat,L.lon]})].map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='knightdale-comps-2026-12-09.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+function parseCSV(t){const rows=[];let row=[],f='',Q=false;t=t.replace(/^\uFEFF/,'');
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(Q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else Q=false}else f+=c}
+    else if(c==='"')Q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()!==''))}
+function colMap(h){const n=h.map(x=>x.toLowerCase().replace(/[^a-z]/g,''));const find=(...k)=>n.findIndex(x=>k.some(kk=>x.includes(kk)));
+  const m={community:find('community','subdivision','neighborhood'),builder:find('builder'),homeType:find('hometype','producttype','type'),line:find('productline','line','series','collection'),plan:find('planname','plan','model'),price:find('price'),sqft:find('square','sqft','footage','size'),address:find('address','location','addr'),source:find('source','url','link','website','web'),lat:find('latitude','lat'),lon:find('longitude','lng','lon')};
+  if(m.sqft<0)m.sqft=find('sf');
+  return ['community','plan','price','sqft'].filter(k=>m[k]>=0).length>=3?m:null}
+$('csv').onchange=async e=>{const file=e.target.files[0];if(!file)return;
+  try{const rows=parseCSV(await file.text());if(!rows.length)throw new Error('The file is empty.');
+    let m=colMap(rows[0]),data=rows.slice(1);
+    if(!m){m={community:0,builder:1,plan:2,price:3,sqft:4,address:5,source:6,homeType:-1,line:-1,lat:-1,lon:-1};data=rows}
+    const g=(r,k)=>m[k]>=0?(r[m[k]]??'').trim():'';
+    const add=data.map(r=>{const p=num(g(r,'price')),s=num(g(r,'sqft'));return {community:g(r,'community'),builder:g(r,'builder'),homeType:normHT(g(r,'homeType')),line:g(r,'line'),plan:g(r,'plan'),price:isFinite(p)?p:'',sqft:isFinite(s)?s:'',address:g(r,'address'),source:g(r,'source')}});
+    if($('replace').checked){S.locs={};over={};expanded.clear();S.dflt=false}
+    data.forEach((r,i)=>{const la=num(g(r,'lat')),lo=num(g(r,'lon')),c=add[i];if(isFinite(la)&&isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180&&c.community)S.locs[ckey(c)]={lat:la,lon:lo,q:norm(c.address),label:'Coordinates from CSV',src:'coords',status:'ok'}});
+    S.comps=$('replace').checked?add:S.comps.concat(add);
+    for(const c of S.comps)if(!String(c.address||'').trim()){const a=commAddress(ckey(c));if(a)c.address=a}
+    const bad=add.filter(r=>!valid(r)).length,noAddr=new Set(add.filter(r=>!r.address).map(ckey)).size,nc=new Set(add.map(ckey)).size;
+    fitNext=true;save();refreshAll();
+    $('msg').textContent=`Loaded ${plural(add.length,'plan')} in ${plural(nc,'community','communities')} from ${file.name}${$('replace').checked?' (replaced existing)':''}.${bad?` ${bad} row${bad===1?' is':'s are'} missing a price or square footage.`:''}${noAddr?` ${noAddr} communit${noAddr===1?'y has':'ies have'} no address.`:''}`;
+    await ensureLocs()}
+  catch(err){$('msg').textContent='Could not read that CSV: '+err.message}
+  e.target.value=''};
+
+function renderSample(){const n=[];
+  if(S.dflt)n.push(`Comps: builder base prices as published on each builder's website, collected ${DATA_DATE}. Single-family only; quick move-in homes and townhomes left out.`);
+  if(S.subj.some(r=>/^sample plan/i.test(r.plan||''))||/^sample subject/i.test(S.subjInfo.community||''))n.push('<span class="tag">Sample</span>The subject plans are placeholders. Replace them under Subject product.');
+  $('sampleNote').innerHTML=n.join(' ')}
+function refreshAll(){renderSite();renderTable();renderMap();renderOutputs();renderSample()}
+syncSeg();renderSubj();refreshAll();ensureLocs();
+}
+</script>
+</body>
+</html>
