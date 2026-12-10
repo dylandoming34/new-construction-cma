@@ -22,6 +22,7 @@ LAYOUT: title + filters, subject address, key figures, subject-vs-trend strip; m
 --k1:light-dark(#257de0,#338ced);--k2:light-dark(#00b894,#00a888);--k3:light-dark(#f2a600,#d28e05);--k4:light-dark(#ee7fac,#e24d8b);--k5:light-dark(#008a17,#0aac23);--k6:light-dark(#6a4ce2,#9887ef);--k7:light-dark(#ec4647,#eb6263);--k8:light-dark(#008fa3,#1aa3ad);--k9:light-dark(#9a5b2e,#b8773f);--k10:light-dark(#a3329f,#c35bc0);--k11:light-dark(#7c8f00,#94a81c);--k12:light-dark(#a8303e,#cf5563);--k0:light-dark(#8a939b,#7d8790);
 --alarm:light-dark(#c8180e,#ff6b5e);--good:light-dark(#0f8a3c,#4cc47a);
 --warmbg:light-dark(#fdecdf,#3a2417);--warmfg:light-dark(#9a3d0a,#ffb184);--coolbg:light-dark(#e3eefb,#172838);--coolfg:light-dark(#1b5aa6,#8cc0ff)}
+:root{--navy:#0f2a47;--accent:#0d7a84;--accent-h:#0a646c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter","Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
@@ -31,7 +32,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter","Inter
 .band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .disc{padding:18px max(4vw,16px) 28px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}.disc p{margin:0 0 4px;max-width:90ch}.disc a{color:inherit}
-header.band{background:var(--bg);border-bottom:1px solid var(--line);padding-top:clamp(16px,2vw,24px)}
+header.band{background:var(--bg);border-bottom:1px solid var(--line);padding:0 0 clamp(20px,3vw,40px)}
+.hero{background:var(--navy);color:#fff;padding:clamp(18px,2.4vw,28px) max(4vw,16px) 76px}
+.hero .brand{color:rgba(255,255,255,.72)}.hero h1{color:#fff}.hero .chk{color:#fff}.hero .chk input{accent-color:var(--accent)}
+.hero button.primary{background:#fff;color:var(--navy);border-color:#fff}.hero button.primary:hover{background:rgba(255,255,255,.88)}
+header.band>.wrap{padding:0 max(4vw,16px);box-sizing:content-box}
+.ctrlcard{position:relative;margin-top:-52px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(10,25,45,.14),0 1px 3px rgba(10,25,45,.08);padding:16px 18px 10px}
 h1{font-size:clamp(22px,2.6vw,30px);font-weight:650;line-height:1.2;margin:14px 0 0;letter-spacing:-.015em;text-wrap:balance;max-width:52ch}
 h2{font-size:20px;margin:0 0 10px;letter-spacing:-.01em}
 h3{font-size:15px;margin:18px 0 6px}
@@ -39,7 +45,7 @@ h3{font-size:15px;margin:18px 0 6px}
 .topbar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
 .brand{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
 .report{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.ctrlrow{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;margin-top:22px;padding:14px 16px;background:var(--soft);border-radius:12px}
+.ctrlrow{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end}
 .field{display:flex;flex-direction:column;gap:5px}
 .field .lbl,.field>label{font-size:12px;font-weight:600;color:var(--ink2)}
 .field.addr{flex:1 1 380px}
@@ -48,16 +54,29 @@ h3{font-size:15px;margin:18px 0 6px}
 .seg{display:inline-flex;gap:2px;padding:2px;background:light-dark(#e4e8ec,#2a3036);border-radius:9px}
 .seg button{border:0;border-radius:7px;background:transparent;color:var(--ink2);min-height:32px;min-width:44px;padding:0 11px;font-size:13px;font-weight:500}
 .seg button:hover{color:var(--ink)}
-.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.14)}
 button,.btn{font-family:inherit;font-size:15px;font-weight:600;line-height:1;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 button:hover,.btn:hover{border-color:var(--ink)}
-button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}button.primary:hover{background:var(--accent-h);border-color:var(--accent-h)}
 button.sm{min-height:36px;padding:0 12px;font-size:13px}
 button.danger{color:var(--alarm)}
 button.danger:hover{border-color:var(--alarm)}
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);font-weight:500;min-height:44px;cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:var(--ink)}
-:focus-visible{outline:3px solid var(--comp);outline-offset:2px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main a,.disc a,dialog a{color:var(--accent)}
+.linkbtn{min-height:0;padding:0;border:0;background:none;color:var(--accent);font-size:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}.linkbtn:hover{color:var(--accent-h)}
+#covDlg{border:1px solid var(--line);border-radius:14px;padding:0;width:min(560px,calc(100vw - 32px));max-height:min(80vh,720px);background:var(--bg);color:var(--ink);box-shadow:0 20px 50px rgba(10,25,45,.3)}
+#covDlg::backdrop{background:rgba(10,20,35,.45)}
+#covDlg .dh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+#covDlg .dh h2{margin:0;font-size:17px}#covDlg .db{padding:4px 18px 16px;overflow:auto}
+#covDlg h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin:16px 0 4px}
+#covDlg ul{list-style:none;margin:0;padding:0}#covDlg li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+#covDlg li span{color:var(--ink2);text-align:right;white-space:nowrap}#covDlg .dnote{font-size:12px;color:var(--ink2);margin:12px 0 0}
+.rv{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:24px;min-width:24px;padding:0;margin-left:6px;border:0;background:none;color:var(--warmfg);font-size:14px;vertical-align:middle;cursor:help}
+.rv:hover{border:0}
+#rvTip{position:fixed;z-index:1000;display:none;max-width:min(300px,80vw);font-size:12px;line-height:1.4;background:var(--ink);color:var(--bg);padding:7px 9px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.2);pointer-events:none}
+.tag.revc{background:transparent;color:var(--warmfg);border:1px solid color-mix(in srgb,var(--warmfg) 35%,transparent);font-weight:500}
 .status{font-size:13px;color:var(--ink2);margin:8px 0 0 2px;min-height:1.5em}
 .status .ok{color:var(--good);font-weight:700;margin-right:5px}
 .status.data{margin-top:2px}
@@ -132,7 +151,7 @@ td{padding:7px 10px;border-bottom:1px solid var(--grid)}
 tr.subj td:first-child{font-weight:600}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--comp);margin-right:8px;flex:none}
 .dia{display:inline-block;width:10px;height:10px;background:var(--subj);transform:rotate(45deg);margin-right:8px}
-.scroll{overflow-x:auto}
+.scroll{overflow-x:auto;position:relative}
 /* community table */
 #ctable{min-width:980px}
 #ctable td.ck,#ctable th.ck{width:44px;text-align:center;padding-inline:6px}
@@ -172,14 +191,42 @@ td.chev{width:32px;color:var(--ink2);text-align:center;font-size:18px}
 .sfields label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2);font-weight:600}
 section+section{border-top:1px solid var(--line)}
 .printonly{display:none}
-@media(max-width:700px){.cfields,.sfields{grid-template-columns:minmax(0,1fr)}#map{height:320px}.strip{overflow-x:auto}.strip table{min-width:640px}}
+.msub,.srcm{display:none}
+.maphint{position:absolute;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:rgba(10,20,35,.5);color:#fff;font-size:16px;font-weight:600;border-radius:10px;pointer-events:none;opacity:0;transition:opacity .2s}.maphint.show{opacity:1}
+@media(max-width:700px){
+  .cfields,.sfields{grid-template-columns:minmax(0,1fr)}#map{height:320px}
+  .hm{display:none}
+  #ctable{min-width:0;width:100%}#ctable td,#ctable th{padding-inline:6px}
+  #ctable button.exp{white-space:normal;text-align:left;align-items:flex-start;line-height:1.3;padding:8px 0;flex-wrap:wrap}
+  #ctable .tag.sm{margin:4px 0 0;white-space:nowrap}#ctable td.ck{vertical-align:top;padding-top:14px}
+  .pnm{display:inline-flex;align-items:center;white-space:nowrap}.msub.ln{margin:0 0 2px;font-size:12.5px}
+  .bar .sp{display:none}
+  .msub{display:block;font-size:13px;color:var(--ink2);margin:0 0 6px 18px;line-height:1.35}
+  #ctable td.ck input{width:24px;height:24px}
+  .plans td,.plans th{padding:8px 6px}
+  .srcm{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;margin-left:2px;text-decoration:none;font-weight:600}
+  .rv{min-width:36px;min-height:36px;margin-left:0}
+  #vsTrend th:nth-child(2),#vsTrend td:nth-child(2),#vsTrend th:nth-child(5),#vsTrend td:nth-child(5),#vsTrend th:nth-child(6),#vsTrend td:nth-child(6),#vsTrend th:nth-child(7),#vsTrend td:nth-child(7){display:none}
+  #vsTrend table{width:100%}#vsTrend td,#vsTrend th{padding-inline:3px}#vsTrend td.nw{white-space:normal}
+  #ctable button.exp{min-height:44px}
+  .strip{padding:12px}
+  .inrow{flex-wrap:wrap}.inrow input{flex:1 1 100%;min-height:44px;font-size:16px}.inrow button{flex:1 1 0;justify-content:center}
+  button.sm,.seg button{min-height:44px}.seg{display:flex}.seg button{flex:1 1 0}.field{width:100%}
+  .field .lbl,.field>label{font-size:13px}
+  .chk input{width:22px;height:22px}
+  .linkbtn{display:inline-block;padding:10px 0;margin:-10px 0}
+  .tag.sm,.tag.own{font-size:12px}.also{font-size:13px}
+  .lg{min-height:40px}.legend{gap:0 4px}
+  #hlclear{min-width:40px;min-height:40px}#othToggle{min-height:44px}
+  #covDlg li{flex-direction:column;gap:1px}#covDlg li span{text-align:left;white-space:normal;font-size:13px}
+}
 @media (prefers-reduced-motion:reduce){.tip,#chart .ser{transition:none}}
 @page{size:letter portrait;margin:.4in}
 @media print{
   :root{color-scheme:light}
   body{font-size:10px;background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .noprint{display:none!important}.printonly{display:block}
-  .band{padding:6px 0}header.band{background:#fff;border-bottom:2px solid #000}.brand{font-size:9px}
+  .band{padding:6px 0}header.band{background:#fff;border-bottom:2px solid #000;padding:6px 0}.hero{background:#fff!important;color:#000;padding:0}.hero .brand,.hero h1{color:#000}header.band>.wrap{padding:0}.ctrlcard{display:none}.brand{font-size:9px}
   h1{font-size:15px;margin:3px 0 2px;max-width:none}h2{font-size:12px;margin:0 0 4px}.kpis{gap:6px}.kpi{border-radius:6px}.badge{font-size:8.5px;padding:2px 5px}.sub{font-size:10px}
   .kpis{margin-top:8px;grid-template-columns:repeat(3,1fr)}.count{font-size:9px;margin-top:4px}.kpi small{font-size:9px;margin-top:3px;padding-top:3px}.note{font-size:8.5px}.dot,.dia{width:7px;height:7px;margin-right:5px}.kpi{padding:5px 8px}.kpi b{font-size:15px}.kpi span{font-size:9px}
   .strip{margin-top:6px;padding:4px 8px}.strip h2{font-size:11px}.strip table{font-size:8.5px}
@@ -194,7 +241,7 @@ section+section{border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
+<header class="band"><div class="hero"><div class="wrap">
   <div class="topbar">
     <div class="brand">New Construction CMA</div>
     <div class="report noprint">
@@ -204,7 +251,9 @@ section+section{border-top:1px solid var(--line)}
   </div>
   <h1 id="headline">Subject plans priced against nearby builder base pricing.</h1>
   <p class="sub printonly" id="printmeta"></p>
-  <div class="ctrlrow noprint">
+</div></div><div class="wrap">
+  <div class="ctrlcard noprint">
+  <div class="ctrlrow">
     <form class="field addr" id="siteForm">
       <label for="siteAddr">Subject site</label>
       <div class="inrow">
@@ -226,6 +275,7 @@ section+section{border-top:1px solid var(--line)}
   </div>
   <p class="status noprint" id="siteMsg" aria-live="polite"></p>
   <p class="status data noprint" id="dataMsg"></p>
+  </div>
   <div class="kpis" id="kpis"></div>
   <p class="count" id="count"></p>
   <div class="strip"><h2>Subject vs. trend</h2><div id="vsTrend"></div></div>
@@ -237,9 +287,10 @@ section+section{border-top:1px solid var(--line)}
   <p class="note" id="sampleNote"></p>
   <div class="mapbox">
     <div id="map"></div>
+    <div class="maphint" id="mapHint" aria-hidden="true">Use two fingers to move the map</div>
     <div class="banner" id="banner"><span id="bannerText"></span><button type="button" id="bannerCancel">Cancel</button></div>
   </div>
-  <p class="note">Click a pin to include or exclude its community. Drag any pin to correct it. Distances are straight-line miles from the subject. Addresses you locate are sent to OpenStreetMap's free Nominatim service, and map tiles load from OpenStreetMap; prices and plans never leave this browser.</p>
+  <p class="note">Click a pin to include or exclude its community. Drag any pin to correct it. On a phone or tablet, use two fingers to move the map, and Set on map to move a pin. Distances are straight-line miles from the subject. Addresses you locate are sent to OpenStreetMap's free Nominatim service, and map tiles load from OpenStreetMap; prices and plans never leave this browser.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -285,6 +336,8 @@ section+section{border-top:1px solid var(--line)}
   <div class="scroll"><table class="edit" id="subjTbl"></table></div>
 </div></section>
 </main>
+<div id="rvTip" role="tooltip"></div>
+<dialog id="covDlg" aria-labelledby="covTitle"><div class="dh"><h2 id="covTitle">Coverage</h2><button type="button" class="sm" id="covClose">Close</button></div><div class="db" id="covBody"></div></dialog>
 <footer class="disc"><div class="wrap"><p>Base prices from builder websites as of <span id="asOf">the date shown above</span>. Not affiliated with any builder. Prices, incentives and availability change; verify with the builder.</p><p>Map data and address search &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors (ODbL). Address lookups by OpenStreetMap Nominatim.</p></div></footer>
 
 <script src="vendor/leaflet/leaflet.js"></script>
@@ -367,17 +420,26 @@ const siteOK=()=>isFinite(S.site.lat)&&isFinite(S.site.lon);
 
 /* Nominatim: one request at a time, at least 1.1 s apart, every answer cached by address */
 let chain=Promise.resolve(),lastReq=0;
+/* "street, city ZIP" from a Nominatim result (address parts), or from an older saved long label */
+function shortAddr(x){
+  if(x&&typeof x==='object'){const a=x.address||{},st=[a.house_number,a.road].filter(Boolean).join(' '),city=a.city||a.town||a.village||a.hamlet||a.suburb||a.county||'';
+    const s=[st,city].filter(Boolean).join(', ')+(a.postcode?' '+a.postcode:'');return s.trim()||shortAddr(x.display_name)}
+  const p=String(x||'').split(',').map(s=>s.trim()).filter(Boolean);if(p.length<4)return p.join(', ');
+  const zip=p.find(s=>/^\d{5}(-\d{4})?$/.test(s))||'',ci=p.findIndex(s=>/ County$/.test(s));
+  const hn=/^\d+[A-Za-z]?$/.test(p[0]),st=hn?p[0]+' '+p[1]:p[0],city=ci>0?p[ci-1]:p[Math.min(2,p.length-1)];
+  return [st,city&&city!==p[0]&&!(hn&&city===p[1])?city:''].filter(Boolean).join(', ')+(zip?' '+zip:'');
+}
 function geocode(addr){
   const k=norm(addr);if(G[k])return Promise.resolve(G[k]);
   const job=chain.then(async()=>{
     if(G[k])return G[k];
     const wait=1100-(Date.now()-lastReq);if(wait>0)await new Promise(r=>setTimeout(r,wait));
     lastReq=Date.now();
-    let res;try{res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q='+encodeURIComponent(addr.trim()),{headers:{Accept:'application/json'}})}
+    let res;try{res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=us&q='+encodeURIComponent(addr.trim()),{headers:{Accept:'application/json'}})}
     catch(e){return {err:'the lookup service could not be reached (check your connection)'}}
     if(!res.ok)return {err:`the lookup service answered ${res.status}${res.status===429||res.status===403?' (busy or blocked — wait a minute and try again)':''}`};
     let j;try{j=await res.json()}catch(e){return {err:'the lookup service sent an unreadable answer'}}
-    const r=j&&j[0]?{lat:+j[0].lat,lon:+j[0].lon,label:j[0].display_name}:{nf:true};
+    const r=j&&j[0]?{lat:+j[0].lat,lon:+j[0].lon,label:shortAddr(j[0])}:{nf:true};
     G[k]=r;saveG();return r;
   });
   chain=job.catch(()=>{});return job;
@@ -468,16 +530,23 @@ function renderSite(){
   const m=$('siteMsg'),inp=$('siteAddr');if(document.activeElement!==inp)inp.value=S.site.address||'';
   if(siteErr){m.classList.add('err');m.textContent=siteErr;return}
   m.classList.remove('err');
-  m.innerHTML=siteOK()?'<span class="ok" aria-hidden="true">✓</span>'+esc(S.site.src==='pin'?`Subject pin placed by hand at ${ll2s(S.site.lat,S.site.lon)}`:`Subject located: ${S.site.label} · ${ll2s(S.site.lat,S.site.lon)}`):'Enter the subject site address to measure distances.';
+  m.innerHTML=siteOK()?'<span class="ok" aria-hidden="true">✓</span>'+esc(S.site.src==='pin'?`Subject pin placed by hand at ${ll2s(S.site.lat,S.site.lon)}`:`Subject located: ${shortAddr(S.site.label)}`):'Enter the subject site address to measure distances.';
 }
 
 /* ---------- map ---------- */
 let map=null,layer=null,markers={};
+const COARSE=matchMedia('(pointer:coarse)').matches; /* touch screen: no one-finger map or pin dragging, so swipes scroll the page */
 if(window.L){
   map=L.map('map',{scrollWheelZoom:false}).setView(siteOK()?[S.site.lat,S.site.lon]:[35.78,-78.64],11);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
   layer=L.layerGroup().addTo(map);
   map.on('click',e=>{if(placing){setLoc(placing,e.latlng.lat,e.latlng.lng);stopPlace()}});
+  /* touch screens: one finger scrolls the page, two fingers move and zoom the map */
+  if(COARSE){
+    map.dragging.disable();let ht;
+    $('map').addEventListener('touchmove',e=>{if(e.touches.length!==1||placing)return;$('mapHint').classList.add('show');clearTimeout(ht);ht=setTimeout(()=>$('mapHint').classList.remove('show'),1400)},{passive:true});
+    $('map').addEventListener('touchstart',e=>{if(e.touches.length>1)$('mapHint').classList.remove('show')},{passive:true});
+  }
 }else $('map').innerHTML='<p class="nomap">The map could not load. Check that the vendor/leaflet folder was deployed with this page. Everything else still works.</p>';
 const icon=(cls,color)=>L.divIcon({className:'pin '+cls,html:`<span style="${color?'background:'+color:''}"></span>`,iconSize:[18,18],iconAnchor:[9,9],popupAnchor:[0,-10]});
 function renderMap(){
@@ -486,11 +555,11 @@ function renderMap(){
   if(siteOK()){
     const c=[S.site.lat,S.site.lon];pts.push(c);
     L.circle(c,{radius:+S.radius*1609.344,className:'rcircle',interactive:false}).addTo(layer);
-    L.marker(c,{icon:icon('sd'),draggable:true,zIndexOffset:1000,title:'Subject site'}).bindPopup(`<b>Subject site</b><br>${esc(S.site.label||'')}<br><span style="color:#666">Drag pin to adjust</span>`)
+    L.marker(c,{icon:icon('sd'),draggable:!COARSE,zIndexOffset:1000,title:'Subject site'}).bindPopup(`<b>Subject site</b><br>${esc(S.site.label||'')}<br><span style="color:#666">Drag pin to adjust</span>`)
       .on('dragend',e=>{const p=e.target.getLatLng();setLoc('site',p.lat,p.lng)}).addTo(layer);
   }
   for(const g of gs){if(!g.ok)continue;const p=[g.loc.lat,g.loc.lon];pts.push(p);
-    markers[g.k]=L.marker(p,{icon:icon(g.on?'':'off',g.color),draggable:!g.m,title:g.name}).bindPopup(
+    markers[g.k]=L.marker(p,{icon:icon(g.on?'':'off',g.color),draggable:!g.m&&!COARSE,title:g.name}).bindPopup(
       `<b>${esc(g.name)}</b><br>${esc(g.builder||'Builder not entered')} · ${esc(g.ht)}${g.also&&g.also.length?' (also sells '+g.also.map(t=>t==='Townhome'?'townhomes':'single-family homes').join(' and ')+')':''}<br>${isFinite(g.dist)?mi(g.dist)+' from subject':'Distance unknown'} · ${plural(g.rows.length,'plan')}${g.loc.src==='pin'?' · pin placed by hand':''}${g.m?'<br>Last checked '+esc(fmtDate(g.m.lastChecked)):''}
        <label class="inc"><input type="checkbox" data-inc="${esc(g.k)}" ${g.on?'checked':''}> Include in CMA</label>${g.m?'':'<span style="color:#666">Drag pin to adjust</span>'}`)
       .on('dragend',e=>{const q=e.target.getLatLng();setLoc(g.k,q.lat,q.lng)}).addTo(layer);
@@ -528,9 +597,9 @@ function restoreFocus(f){if(!f)return;const el=T.querySelector(f.s);if(el){el.fo
 function summaryCells(g,dim){
   const st=locStatus(g),open=expanded.has(g.k);
   return `<td class="ck"><input type="checkbox" data-on="${esc(g.k)}" ${g.on?'checked':''} ${dim?'disabled':''} aria-label="Include ${esc(g.name)} in CMA"></td>
-  <td><button type="button" class="exp" aria-expanded="${open}"><span class="dot" style="background:${g.color}"></span>${esc(g.name)}${g.m?'':'<span class="tag own">Yours</span>'}${g.rows.some(r=>r.typeCheck==='review')?'<span class="tag rev sm">Needs review</span>':''}</button>${alsoNote(g)}</td>
-  <td class="nw">${esc(g.builder||'—')}</td><td class="nw">${esc(g.ht)}</td>
-  <td class="n ${st.bad?'err':''}">${esc(st.t)}</td><td class="n">${g.rows.length}</td><td class="n">${esc(g.sfR)}</td><td class="n">${esc(g.prR)}</td><td class="n">${psf(g.mpsf)}</td>
+  <td><button type="button" class="exp" aria-expanded="${open}"><span class="dot" style="background:${g.color}"></span>${esc(g.name)}${g.m?'':'<span class="tag own">Yours</span>'}${(n=>n?`<span class="tag revc sm">${plural(n,'plan')} need${n===1?'s':''} review</span>`:'')(g.rows.filter(r=>r.typeCheck==='review').length)}</button>${alsoNote(g)}<span class="msub">${esc([g.builder,g.ht,plural(g.rows.length,'plan'),g.prR,isFinite(g.mpsf)?psf(g.mpsf)+' median':''].filter(Boolean).join(' · '))}</span></td>
+  <td class="nw hm">${esc(g.builder||'—')}</td><td class="nw hm">${esc(g.ht)}</td>
+  <td class="n ${st.bad?'err':''}">${esc(st.t)}</td><td class="n hm">${g.rows.length}</td><td class="n hm">${esc(g.sfR)}</td><td class="n hm">${esc(g.prR)}</td><td class="n hm">${psf(g.mpsf)}</td>
   <td class="chev" aria-hidden="true">${open?'▾':'▸'}</td>`;
 }
 /* a community that sells both home types shows one row per type; say the other side exists */
@@ -547,10 +616,10 @@ function planRow(r,i){
 }
 function roPanel(g){
   const c=g.m,rows=g.rows.slice().sort((a,b)=>String(a.line||'').localeCompare(String(b.line||''),undefined,{numeric:true})||num(a.sqft)-num(b.sqft));
-  const nrev=rows.filter(r=>r.typeCheck==='review').length;
-  return `<p class="ro">${esc(c.address)} · ${mi(g.dist)} from subject · last checked ${esc(fmtDate(c.lastChecked))}. Builder's published base prices from the master dataset (read-only).${nrev?` <strong>${nrev===rows.length?'Every plan here needs':plural(nrev,'plan')+' here '+(nrev===1?'needs':'need')} a home type review:</strong> the builder's pages didn't give two agreeing clues. See the note under each plan.`:''}</p>
-  <div class="scroll"><table class="plans"><thead><tr><th>Product line</th><th>Plan name</th><th class="n">Sq ft</th><th class="n">Base price</th><th class="n">$/sf</th><th>Source</th></tr></thead>
-  <tbody>${rows.map(r=>{const h=srcHref(r.source);return `<tr><td>${esc(r.line||'—')}</td><td>${esc(r.plan)}${r.typeCheck==='review'?`<span class="tag rev sm">Needs review</span><span class="tnote">${esc(r.typeNote)}</span>`:r.typeCheck==='verified'?`<span class="tag ver sm">Verified</span><span class="tnote">${esc(r.typeNote)}</span>`:r.typeCheck==='auto'?`<span class="tag auto sm">Auto-verified</span><span class="tnote">${esc(r.typeNote)}</span>`:r.typeCheck==='image'?`<span class="tag auto sm">Image-verified</span><span class="tnote">${esc(r.typeNote)}</span>`:''}</td><td class="n">${sf(num(r.sqft))}</td><td class="n">${usd(num(r.price))}</td><td class="n">${valid(r)?psf(num(r.price)/num(r.sqft)):'—'}</td><td>${h?`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${esc(new URL(h).hostname.replace(/^www\./,''))}</a>`:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+  const hasLine=rows.some(r=>String(r.line||'').trim());
+  return `<p class="ro">${esc(c.address)} · ${mi(g.dist)} from subject · last checked ${esc(fmtDate(c.lastChecked))}. Builder's published base prices from the master dataset (read-only).</p>
+  <div class="scroll"><table class="plans"><thead><tr>${hasLine?'<th class="hm">Product line</th>':''}<th>Plan name</th><th class="n">Sq ft</th><th class="n">Base price</th><th class="n hm">$/sf</th><th class="hm">Source</th></tr></thead>
+  <tbody>${rows.map(r=>{const h=srcHref(r.source);return `<tr>${hasLine?`<td class="hm">${esc(r.line||'—')}</td>`:''}<td><span class="pnm">${esc(r.plan)}${r.typeCheck==='review'?`<button type="button" class="rv" data-tip="Needs home type review. ${esc(r.typeNote)}" aria-label="Needs home type review: ${esc(r.typeNote)}"><span aria-hidden="true">⚠</span></button>`:''}${h?`<a class="srcm" href="${esc(h)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(r.plan)} on the builder's site">↗</a>`:''}</span>${hasLine&&r.line?`<span class="msub ln">${esc(r.line)}</span>`:''}</td><td class="n">${sf(num(r.sqft))}</td><td class="n">${usd(num(r.price))}</td><td class="n hm">${valid(r)?psf(num(r.price)/num(r.sqft)):'—'}</td><td class="hm">${h?`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${esc(new URL(h).hostname.replace(/^www\./,''))}</a>`:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function panel(g){
   if(g.m)return roPanel(g);
@@ -574,7 +643,7 @@ function cbody(g,dim){
 }
 function renderTable(){
   const fk=focusKey(),gs=communities(),m=gs.filter(g=>g.match),o=gs.filter(g=>!g.match);
-  let h=`<thead><tr><th class="ck"><span class="sr-only">Include</span>✓</th><th>Community</th><th>Builder</th><th>Home type</th><th class="n">Distance</th><th class="n">Plans</th><th class="n">Sq ft</th><th class="n">Base price</th><th class="n">Median $/sf</th><th><span class="sr-only">Details</span></th></tr></thead>`;
+  let h=`<thead><tr><th class="ck"><span class="sr-only">Include</span>✓</th><th>Community</th><th class="hm">Builder</th><th class="hm">Home type</th><th class="n">Distance</th><th class="n hm">Plans</th><th class="n hm">Sq ft</th><th class="n hm">Base price</th><th class="n hm">Median $/sf</th><th><span class="sr-only">Details</span></th></tr></thead>`;
   let div=false;
   for(const g of m){if(!div&&siteOK()&&(!g.ok||g.dist>+S.radius)){div=true;h+=`<tbody class="divr"><tr><td colspan="${NC}">Outside ${S.radius} mi${m.some(x=>!x.ok)?' or not located':''}</td></tr></tbody>`}h+=cbody(g,false)}
   if(!m.length)h+=`<tbody><tr><td colspan="${NC}" class="empty">${!siteOK()?'Enter a subject address to see nearby communities.':NONE+(htf==='all'?'':` (${esc(htf.toLowerCase())}, within ${MAXR} mi)`)}</td></tr></tbody>`;
@@ -589,6 +658,7 @@ function updateRow(k){const tb=T.querySelector(`tbody.cg[data-k="${sel(k)}"]`),g
 function srcHref(v){v=String(v??'').trim();if(!v)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;try{const u=new URL(v);return /^https?:$/.test(u.protocol)&&u.hostname.includes('.')?u.href:''}catch(e){return ''}}
 const NUMF=['price','sqft'];
 T.addEventListener('click',e=>{
+  {const cell=e.target.closest('td.ck');if(cell&&e.target===cell){const i=cell.querySelector('input:not(:disabled)');if(i)i.click();return}} /* whole cell toggles, a bigger tap target */
   const t=e.target;
   if(t.closest('#othToggle')){othOpen=!othOpen;renderTable();return}
   const b=t.closest('[data-place],[data-addplan],[data-delcomm],[data-del]');
@@ -874,14 +944,32 @@ async function importCSV(text,name,replace){
 function renderSample(){
   $('sampleNote').innerHTML=S.subj.some(r=>/^sample plan/i.test(r.plan||''))||/^sample subject/i.test(S.subjInfo.community||'')?'<span class="tag">Sample</span>The subject plans are placeholders. Replace them under Subject product.':'';
   if(!MASTER){$('dataMsg').innerHTML='<span class="err">The master comp data (master/comps.js) could not be loaded.</span> Communities you add or upload still work.';return}
-  const grp=new Map();
-  for(const c of MASTER.coverage||[]){const ht=(c.homeTypes||[]).length>=2?'':' ('+(c.homeTypes||[]).map(t=>t.toLowerCase()).join(', ')+' only)';
-    /* "researched" with the date, never "full sweep": an area's research can miss a community, so no label claims completeness */
-    const k=c.noneFound?`researched ${fmtDate(c.date)}, none found`:`${c.full?'researched':'partly researched'}${ht} ${fmtDate(c.date)}`;if(!grp.has(k))grp.set(k,[]);grp.get(k).push(c.town)}
+  const cov=MASTER.coverage||[];
   $('asOf').textContent=fmtDate(MASTER.updated);
-  $('dataMsg').textContent=`Comp data updated ${fmtDate(MASTER.updated)} · Coverage: ${grp.size?[...grp].map(([k,t])=>`${t.join(', ')} (${k})`).join('; '):'none yet'}`;
+  $('dataMsg').innerHTML=`Coverage: ${plural(cov.length,'area')} · Data updated ${esc(fmtDate(MASTER.updated).replace(/,\s*\d{4}$/,''))} · <button type="button" class="linkbtn" id="covOpen" aria-haspopup="dialog">View coverage</button>`;
+  /* coverage list grouped Raleigh / Durham / Towns; "researched" with the date, never "full sweep" (research can miss a community) */
+  const st=c=>{const ht=(c.homeTypes||[]).length>=2?'':' ('+(c.homeTypes||[]).map(t=>t.toLowerCase()).join(', ')+' only)';
+    return c.noneFound?`researched ${fmtDate(c.date)}, none found`:`${c.full?'researched':'partly researched'+ht} ${fmtDate(c.date)}`};
+  const groups=[['Raleigh',c=>/raleigh/i.test(c.town)],['Durham',c=>/durham/i.test(c.town)],['Towns',()=>true]],used=new Set();
+  $('covBody').innerHTML=groups.map(([name,f])=>{const l=cov.filter(c=>!used.has(c)&&f(c)).sort((a,b)=>a.town.localeCompare(b.town));l.forEach(c=>used.add(c));
+    return l.length?`<h3>${name}</h3><ul>${l.map(c=>`<li>${esc(c.town)}<span>${esc(st(c))}</span></li>`).join('')}</ul>`:''}).join('')
+    +'<p class="dnote">Researched means the area\'s communities were looked for on builder websites and cross-checked against an aggregator\'s listing. Builders open new communities often, so check their sites for anything newer.</p>';
 }
 function refreshAll(){renderSite();renderTable();renderMap();renderOutputs();renderSample()}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#covOpen'))$('covDlg').showModal();
+  if(e.target.closest('#covClose'))$('covDlg').close();
+  const rv=e.target.closest('.rv');if(rv){tipPinned=tipPinned===rv?null:rv;tipPinned?showTip(rv):hideTip()}else if(tipPinned){tipPinned=null;hideTip()}
+});
+/* review reason: one floating tip (not clipped by scrolling tables); hover, keyboard focus, or tap to pin */
+let tipPinned=null;
+function showTip(b){const t=$('rvTip');t.textContent=b.dataset.tip;t.style.display='block';const r=b.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;
+  t.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';t.style.top=(r.bottom+6+h>innerHeight?r.top-h-6:r.bottom+6)+'px'}
+function hideTip(){$('rvTip').style.display='none'}
+for(const [ev,on] of [['mouseover',1],['focusin',1],['mouseout',0],['focusout',0]])document.addEventListener(ev,e=>{const b=e.target.closest&&e.target.closest('.rv');if(!b||tipPinned)return;on?showTip(b):hideTip()});
+addEventListener('scroll',()=>{tipPinned=null;hideTip()},{passive:true,capture:true});
+$('covDlg').addEventListener('click',e=>{if(e.target===$('covDlg'))$('covDlg').close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){tipPinned=null;hideTip()}});
 syncSeg();renderSubj();refreshAll();ensureLocs();
 }
 </script>

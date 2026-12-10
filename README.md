@@ -18,7 +18,12 @@ by home type. No research step is needed on the site.
   subject's difference from the comps.
 - A subject-vs-trend table, and a community table you can expand to see each
   plan, its builder source link and the date the community was last checked.
+- A short coverage line; **View coverage** lists every researched area (Raleigh,
+  Durham, towns) with its date.
 - A printable report (Print / Save as PDF), with optional plan detail.
+- Works on phones: tables collapse to the key columns, and over the map one finger
+  scrolls the page while two fingers move and zoom the map (use **Set on map** to
+  move a pin on a touch screen).
 
 ## How to use it
 
@@ -60,8 +65,10 @@ square footage within 50 sf) gets that as one more clue, from the builder plan l
 **Image-verified** means the elevation image is the only clue, it clearly shows the
 type, and every plan in that community is the same type;
 **Needs review** means the clues disagree or there were fewer than two; **Verified**
-means someone confirmed the type on the builder's site. Expand a community to see
-the clues or the reason under each plan. The check is `.claude/comps/typecheck.py`.
+means someone confirmed the type on the builder's site. On the site, only plans that
+need review are marked: the community row says how many ("2 plans need review"), and a
+⚠ next to the plan shows the reason on hover or tap. The clues for every plan stay in
+the data and the `data/typecheck-*.csv` files. The check is `.claude/comps/typecheck.py`.
 
 A community that sells both home types appears as one row per type, so the home type
 filter, the table's counts and ranges, the chart and the summary cards count only the
