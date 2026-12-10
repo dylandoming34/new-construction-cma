@@ -5,6 +5,10 @@ builders' published **base prices against square footage** for active
 new-home communities within a **5-mile radius** of a subject site, and shows
 where the subject's plans fall against the comp trend.
 
+**At a glance:** 202 active communities, 1,132 plans (935 single-family, 197
+townhome), 34 builders, 32 researched areas across Raleigh, Durham, Chapel Hill
+and nearby towns. Data as of Dec 10, 2026.
+
 The site carries a built-in **master dataset** of researched communities. Enter
 any address and it shows the communities within 1, 3 or 5 miles of it, filtered
 by home type. No research step is needed on the site.
@@ -59,7 +63,7 @@ active-adult, coming-soon or unpriced communities).
 Every plan's home type is checked against clues on the builder's own pages:
 wording (townhome, attached, end unit…), the builder's own home type data, plan
 width, whether the community sells only one home type, and, when those aren't
-enough, the elevation image. **Auto-verified** means two or more clues agree;
+enough, the elevation image. **Auto-verified** means two or more clues agree.
 A plan that matches a Verified or Auto-verified one (same builder, plan name and product line,
 square footage within 50 sf; a product line not recorded on either side matches any line) gets
 that as one more clue, from the builder plan library. An aggregator listing (Jome, NewHomeSource,
