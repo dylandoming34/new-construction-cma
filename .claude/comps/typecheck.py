@@ -153,13 +153,18 @@ def library(extra=()):
         if k in seen:
             continue
         seen.add(k)
-        lib[(builder_family(p['builder']), norm(p['plan']), norm(p.get('line', '')))].append(dict(p))
+        lib[(builder_family(p['builder']), norm(p['plan']), line_norm(p.get('line', '')))].append(dict(p))
     return lib
+
+
+def line_norm(line):
+    """Product line for library matching: 'Sterling Collection' and 'Sterling' are the same line."""
+    return norm(re.sub(r'(?i)\b(collection|series)\b', '', line or ''))
 
 
 def lib_matches(p, lib):
     out = []
-    for v in lib.get((builder_family(p['builder']), norm(p['plan']), norm(p.get('line', ''))), []):
+    for v in lib.get((builder_family(p['builder']), norm(p['plan']), line_norm(p.get('line', ''))), []):
         if key(v['community'], v['builder']) == key(p['community'], p['builder']):
             continue   # itself, or another plan of the same name in the same community
         try:
@@ -273,6 +278,16 @@ def cmd_csv(a):
         rows = [head + OPT] + [r + ['', ''] for r in rows[1:]]
     plans = [{'community': r[0], 'builder': r[1], 'homeType': r[2], 'line': r[3], 'plan': r[4], 'sqft': r[6],
               'typeCheck': r[11].lower(), 'typeNote': r[12], '_r': r} for r in rows[1:]]
+    # a plan a person verified in the master stays verified (same community, builder and plan name)
+    ver = {}
+    for c in load_master()['communities']:
+        for mp in c['plans']:
+            if mp.get('typeCheck') == 'verified':
+                ver[(key(c['community'], c['builder']), norm(mp['plan']))] = mp
+    for p in plans:
+        mp = ver.get((key(p['community'], p['builder']), norm(p['plan'])))
+        if mp and p['typeCheck'] != 'verified':
+            p['homeType'], p['typeCheck'], p['typeNote'] = mp['homeType'], 'verified', mp.get('typeNote', '')
     out = run(plans, read_clues(a.clues), group=lambda p: key(p['community'], p['builder']))
     for p in plans:
         p['_r'][2], p['_r'][11], p['_r'][12] = p['homeType'], p['typeCheck'], p['typeNote']
