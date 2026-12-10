@@ -34,7 +34,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter","Inter
 .disc{padding:18px max(4vw,16px) 28px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}.disc p{margin:0 0 4px;max-width:90ch}.disc a{color:inherit}
 header.band{background:var(--bg);border-bottom:1px solid var(--line);padding:0 0 clamp(20px,3vw,40px)}
 .hero{background:var(--navy);color:#fff;padding:clamp(18px,2.4vw,28px) max(4vw,16px) 76px}
-.hero .brand{color:rgba(255,255,255,.72)}.hero h1{color:#fff}.hero .chk{color:#fff}.hero .chk input{accent-color:var(--accent)}
+.hero .brand{color:rgba(255,255,255,.72)}.hero h1{color:#fff}.hero .chk{color:#fff}
 .hero button.primary{background:#fff;color:var(--navy);border-color:#fff}.hero button.primary:hover{background:rgba(255,255,255,.88)}
 header.band>.wrap{padding:0 max(4vw,16px);box-sizing:content-box}
 .ctrlcard{position:relative;margin-top:-52px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(10,25,45,.14),0 1px 3px rgba(10,25,45,.08);padding:16px 18px 10px}
@@ -62,7 +62,12 @@ button.sm{min-height:36px;padding:0 12px;font-size:13px}
 button.danger{color:var(--alarm)}
 button.danger:hover{border-color:var(--alarm)}
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);font-weight:500;min-height:44px;cursor:pointer}
-.chk input{width:18px;height:18px;accent-color:var(--ink)}
+.chk input{width:18px;height:18px}
+/* checkboxes drawn by hand: a visible outline and clear fill when unchecked (never solid black in dark mode), teal when checked */
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:18px;height:18px;border:2px solid var(--ink2);border-radius:4px;background:transparent center/85% no-repeat;cursor:pointer;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+input[type=checkbox]:checked{background-color:var(--accent);border-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+input[type=checkbox]:disabled{opacity:.4;cursor:default}
+.hero input[type=checkbox]{border-color:rgba(255,255,255,.8)}.hero input[type=checkbox]:checked{border-color:#fff}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 main a,.disc a,dialog a{color:var(--accent)}
 .linkbtn{min-height:0;padding:0;border:0;background:none;color:var(--accent);font-size:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}.linkbtn:hover{color:var(--accent-h)}
@@ -155,7 +160,7 @@ tr.subj td:first-child{font-weight:600}
 /* community table */
 #ctable{min-width:980px}
 #ctable td.ck,#ctable th.ck{width:44px;text-align:center;padding-inline:6px}
-#ctable td.ck input{width:20px;height:20px;accent-color:var(--ink);cursor:pointer}
+#ctable td.ck input{width:20px;height:20px}
 .cg .crow td{border-bottom:1px solid var(--grid)}
 .cg .crow td:first-child{border-left:4px solid var(--gc)}
 .cg .crow{cursor:pointer}
@@ -182,6 +187,18 @@ td.chev{width:32px;color:var(--ink2);text-align:center;font-size:18px}
 .view{font-size:13px;font-weight:600;color:var(--comp);white-space:nowrap;padding:6px 2px}
 .del{min-height:40px;padding:0 10px;font-size:20px;color:var(--ink2)}
 .del:hover{color:var(--alarm);border-color:var(--alarm)}
+#subjTbl .sfl{display:none}#subjTbl label{display:block}
+/* subject plans as stacked cards on narrow screens */
+@media(max-width:599px){
+  #subjTbl thead{display:none}#subjTbl,#subjTbl tbody{display:block;width:100%}
+  #subjTbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 10px;padding:14px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+  #subjTbl tr:has(td.empty){display:block;padding:0;border:0;background:none}
+  #subjTbl td{display:block;padding:0;border:0;grid-column:1/-1}
+  #subjTbl .sfl{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:0 0 4px}
+  #subjTbl input{min-height:44px}#subjTbl input.n{text-align:left}
+  #subjTbl td.spsf{grid-column:1;text-align:left;font-size:15px;font-weight:600}#subjTbl td.spsf .sfl{display:inline;font-size:15px;margin:0 6px 0 0}
+  #subjTbl td.sdel{grid-column:2}#subjTbl .del{min-height:44px;min-width:44px}
+}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
 .bar .sp{flex:1}
 .note{font-size:13px;color:var(--ink2)}
@@ -290,7 +307,7 @@ section+section{border-top:1px solid var(--line)}
     <div class="maphint" id="mapHint" aria-hidden="true">Use two fingers to move the map</div>
     <div class="banner" id="banner"><span id="bannerText"></span><button type="button" id="bannerCancel">Cancel</button></div>
   </div>
-  <p class="note">Click a pin to include or exclude its community. Drag any pin to correct it. On a phone or tablet, use two fingers to move the map, and Set on map to move a pin. Distances are straight-line miles from the subject. Addresses you locate are sent to OpenStreetMap's free Nominatim service, and map tiles load from OpenStreetMap; prices and plans never leave this browser.</p>
+  <p class="note" id="mapNote">Click a pin to include or exclude its community, or drag it to correct its location. Distances are straight-line miles; map tiles and located addresses go through OpenStreetMap, and prices and plans never leave this browser.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -536,6 +553,7 @@ function renderSite(){
 /* ---------- map ---------- */
 let map=null,layer=null,markers={};
 const COARSE=matchMedia('(pointer:coarse)').matches; /* touch screen: no one-finger map or pin dragging, so swipes scroll the page */
+if(COARSE)$('mapNote').textContent='Tap a pin to include or exclude its community; use two fingers to move the map and Set on map to move a pin. Distances are straight-line miles; map tiles and located addresses go through OpenStreetMap, and prices and plans never leave this browser.';
 if(window.L){
   map=L.map('map',{scrollWheelZoom:false}).setView(siteOK()?[S.site.lat,S.site.lon]:[35.78,-78.64],11);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
@@ -555,13 +573,13 @@ function renderMap(){
   if(siteOK()){
     const c=[S.site.lat,S.site.lon];pts.push(c);
     L.circle(c,{radius:+S.radius*1609.344,className:'rcircle',interactive:false}).addTo(layer);
-    L.marker(c,{icon:icon('sd'),draggable:!COARSE,zIndexOffset:1000,title:'Subject site'}).bindPopup(`<b>Subject site</b><br>${esc(S.site.label||'')}<br><span style="color:#666">Drag pin to adjust</span>`)
+    L.marker(c,{icon:icon('sd'),draggable:!COARSE,zIndexOffset:1000,title:'Subject site'}).bindPopup(`<b>Subject site</b><br>${esc(S.site.label||'')}${COARSE?'':'<br><span style="color:#666">Drag pin to adjust</span>'}`)
       .on('dragend',e=>{const p=e.target.getLatLng();setLoc('site',p.lat,p.lng)}).addTo(layer);
   }
   for(const g of gs){if(!g.ok)continue;const p=[g.loc.lat,g.loc.lon];pts.push(p);
     markers[g.k]=L.marker(p,{icon:icon(g.on?'':'off',g.color),draggable:!g.m&&!COARSE,title:g.name}).bindPopup(
       `<b>${esc(g.name)}</b><br>${esc(g.builder||'Builder not entered')} · ${esc(g.ht)}${g.also&&g.also.length?' (also sells '+g.also.map(t=>t==='Townhome'?'townhomes':'single-family homes').join(' and ')+')':''}<br>${isFinite(g.dist)?mi(g.dist)+' from subject':'Distance unknown'} · ${plural(g.rows.length,'plan')}${g.loc.src==='pin'?' · pin placed by hand':''}${g.m?'<br>Last checked '+esc(fmtDate(g.m.lastChecked)):''}
-       <label class="inc"><input type="checkbox" data-inc="${esc(g.k)}" ${g.on?'checked':''}> Include in CMA</label>${g.m?'':'<span style="color:#666">Drag pin to adjust</span>'}`)
+       <label class="inc"><input type="checkbox" data-inc="${esc(g.k)}" ${g.on?'checked':''}> Include in CMA</label>${g.m||COARSE?'':'<span style="color:#666">Drag pin to adjust</span>'}`)
       .on('dragend',e=>{const q=e.target.getLatLng();setLoc(g.k,q.lat,q.lng)}).addTo(layer);
   }
   if(fitNext&&pts.length){fitNext=false;
@@ -579,7 +597,7 @@ function setLoc(target,lat,lon){
 }
 function startPlace(target,name){
   if(!map)return;placing=target;$('map').classList.add('placing');
-  $('bannerText').textContent=`Click the map to place ${name}`;$('banner').style.display='flex';
+  $('bannerText').textContent=`${COARSE?'Tap':'Click'} the map to place ${name}`;$('banner').style.display='flex';
   $('map').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 function stopPlace(){placing=null;$('map').classList.remove('placing');$('banner').style.display='none'}
@@ -732,7 +750,7 @@ function renderOutputs(){
   const hand=Object.keys(over).length>0,cw=plural(onG.length,'community','communities');
   let head=`${plural(comps.length,'comp plan')} in ${onG.length} included ${onG.length===1?'community':'communities'}.`;
   if(Tr&&subs.length){const d=subs.map(s=>(num(s.price)-Tr.at(num(s.sqft)))/Tr.at(num(s.sqft)));const a=d.reduce((x,y)=>x+y,0)/d.length;
-    head=`Subject plans sit ${Math.abs(a*100).toFixed(1)}% ${a>=0?'above':'below'} the comp trend on average, across ${onG.length} included ${onG.length===1?'community':'communities'}.`}
+    head=`Adjusted for size, subject plans sit ${Math.abs(a*100).toFixed(1)}% ${a>=0?'above':'below'} the comp trend across ${onG.length} ${onG.length===1?'community':'communities'}.`}
   if(!onG.length&&nearNone(gs))head=NONE;
   $('headline').textContent=head;
   const si=S.subjInfo;
@@ -878,9 +896,9 @@ function renderSubj(){
   for(const [id,f] of [['sCommunity','community'],['sBuilder','builder']]){const el=$(id);if(document.activeElement!==el)el.value=si[f]||''}
   $('sHome').value=si.homeType;
   $('subjTbl').innerHTML=`<thead><tr><th>Product line</th><th>Plan name</th><th class="n">Sq ft</th><th class="n">Base price</th><th class="n">$/sf</th><th><span class="sr-only">Delete</span></th></tr></thead><tbody>${
-    S.subj.length?S.subj.map((r,i)=>`<tr><td><input data-i="${i}" data-f="line" value="${esc(r.line)}" aria-label="Product line"></td><td><input data-i="${i}" data-f="plan" value="${esc(r.plan)}" aria-label="Plan name"></td>
-      <td><input class="n" data-i="${i}" data-f="sqft" inputmode="decimal" value="${esc(r.sqft)}" aria-label="Square footage"></td><td><input class="n" data-i="${i}" data-f="price" inputmode="decimal" value="${esc(isFinite(num(r.price))?num(r.price).toLocaleString('en-US'):r.price)}" aria-label="Base price"></td>
-      <td class="n" data-spsf="${i}">${valid(r)?psf(num(r.price)/num(r.sqft)):'—'}</td><td><button type="button" class="del" data-sdel="${i}" aria-label="Delete plan">×</button></td></tr>`).join('')
+    S.subj.length?S.subj.map((r,i)=>`<tr><td><label><span class="sfl">Product line</span><input data-i="${i}" data-f="line" value="${esc(r.line)}" aria-label="Product line"></label></td><td><label><span class="sfl">Plan name</span><input data-i="${i}" data-f="plan" value="${esc(r.plan)}" aria-label="Plan name"></label></td>
+      <td><label><span class="sfl">Sq ft</span><input class="n" data-i="${i}" data-f="sqft" inputmode="decimal" value="${esc(r.sqft)}" aria-label="Square footage"></label></td><td><label><span class="sfl">Base price</span><input class="n" data-i="${i}" data-f="price" inputmode="decimal" value="${esc(isFinite(num(r.price))?num(r.price).toLocaleString('en-US'):r.price)}" aria-label="Base price"></label></td>
+      <td class="n spsf"><span class="sfl">$/sf</span><span data-spsf="${i}">${valid(r)?psf(num(r.price)/num(r.sqft)):'—'}</span></td><td class="sdel"><button type="button" class="del" data-sdel="${i}" aria-label="Delete plan">×</button></td></tr>`).join('')
     :`<tr><td colspan="6" class="empty">No subject plans yet.</td></tr>`}</tbody>`;
 }
 $('subjTbl').addEventListener('input',e=>{const t=e.target;if(!t.dataset.f)return;const r=S.subj[+t.dataset.i],f=t.dataset.f;if(!r)return;
