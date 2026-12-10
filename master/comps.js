@@ -6,6 +6,7 @@ window.NC_MASTER = {
   {"town": "Knightdale", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "North Raleigh (27614)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09", "noneFound": true},
   {"town": "Northeast Raleigh (27616)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
+  {"town": "Northwest Raleigh (Brier Creek) (27617)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Raleigh", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "Rolesville", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "South Raleigh (27603)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
@@ -142,6 +143,9 @@ window.NC_MASTER = {
     {"homeType": "Single-family", "line": "", "plan": "Hudson", "price": 454990, "sqft": 2718, "source": "https://www.ryanhomes.com/new-homes/communities/10222120152849/north-carolina/raleigh/allen-park"},
     {"homeType": "Single-family", "line": "", "plan": "Lehigh", "price": 469990, "sqft": 3010, "source": "https://www.ryanhomes.com/new-homes/communities/10222120152849/north-carolina/raleigh/allen-park"},
     {"homeType": "Single-family", "line": "", "plan": "York", "price": 499990, "sqft": 3656, "source": "https://www.ryanhomes.com/new-homes/communities/10222120152849/north-carolina/raleigh/allen-park"}
+  ]},
+  {"id": "bayberry--drb-homes", "community": "Bayberry", "builder": "DRB Homes", "town": "Raleigh", "address": "5908 Dunzo Rd, Raleigh, NC 27617", "lat": 35.916364, "lon": -78.73254, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Townhome", "line": "", "plan": "Harlow", "price": 430990, "sqft": 2034, "source": "https://www.drbhomes.com/drbhomes/find-your-home/communities/north-carolina/raleigh/bayberry/home-plans/harlow/floorplan"}
   ]},
   {"id": "biltmore--kb-home", "community": "Biltmore", "builder": "KB Home", "town": "Raleigh", "address": "704 Sao Miguel Lane, Raleigh, NC 27610", "lat": 35.743276, "lon": -78.630341, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Townhome", "line": "", "plan": "Plan 1445", "price": 256990, "sqft": 1445, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/biltmore/plan-1445-modeled"},
