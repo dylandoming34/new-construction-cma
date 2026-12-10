@@ -15,6 +15,12 @@ Standard library only.
   typecheck.py master <clues.csv> [--dry-run]
       The same check for every active plan in master/comps.js.
 
+  typecheck.py verify --community "Name" --builder "Builder" [--plan "Plan" ...]
+                      --note "who confirmed it, how and when" [--type Townhome|Single-family] [--dry-run]
+      Mark plans in the master "verified" because a person confirmed the home type (all of the
+      community's active plans when no --plan is given). With --type, a plan recorded as the
+      other type is corrected and reported.
+
 Clues CSV header (one row per clue):
   Community,Builder,Plan Name,Clue,Points To,Detail,Source
 
@@ -38,8 +44,10 @@ Rules:
 - Two or more kinds agree and none disagree: "auto" (shown as Auto-verified), with the clues
   listed. If they agree on the other home type, Home Type is corrected and the note records
   the old type, the new type and the clues.
-- Clues disagree, or fewer than two: "review" (Needs review) with the reason. Home Type is
-  left as it is.
+- Image-verified ("image"): the elevation image is the only clue, it clearly shows the recorded
+  home type, and every plan in that community is recorded as that same type.
+- Clues disagree, or fewer than two otherwise: "review" (Needs review) with the reason. Home
+  Type is left as it is.
 - A plan name a builder sells as different home types in different communities is flagged
   for review in each of them.
 - "verified" marks (a person confirmed the type) are never changed.
@@ -104,10 +112,12 @@ def decide(plan_type, clues):
     return 'auto', f'Corrected from {plan_type.lower()} to {t.lower()}. {t}: {lst(t)}.', t
 
 
-def run(plans, clues):
+def run(plans, clues, group=None):
     """plans: list of dicts with community, builder, plan, homeType, typeCheck, typeNote.
-    Updates them in place; returns a report."""
+    group(p) gives the community a plan belongs to. Updates plans in place; returns a report."""
+    group = group or (lambda p: key(p['community'], p['builder']))
     rep = collections.Counter(); corrected, missing = [], []
+    kinds_of = {}
     for p in plans:
         if p.get('typeCheck') == 'verified':
             rep['verified'] += 1
@@ -116,10 +126,21 @@ def run(plans, clues):
         if not cl:
             missing.append(p)
         chk, note, new = decide(p['homeType'], cl)
+        kinds_of[id(p)] = {(c['Clue'], c['Points To']) for c in cl}
         if new != p['homeType']:
             corrected.append((p, p['homeType'], new, note))
             p['homeType'] = new
         p['typeCheck'], p['typeNote'] = chk, note
+    # image-verified: the image is the only clue, it agrees, and the community sells one type
+    types_in = collections.defaultdict(set)
+    for p in plans:
+        types_in[group(p)].add(p['homeType'])
+    for p in plans:
+        k = kinds_of.get(id(p), set())
+        if p.get('typeCheck') == 'review' and k == {('image', p['homeType'])} and len(types_in[group(p)]) == 1:
+            img = next(c['Detail'] for c in clues.get((key(p['community'], p['builder']), norm(p['plan'])), []) if c['Clue'] == 'image')
+            p['typeCheck'] = 'image'
+            p['typeNote'] = f'{p["homeType"]}: {img}; every plan in this community is recorded as {p["homeType"].lower()}.'
     # the same plan name sold as different home types by one builder
     groups = collections.defaultdict(list)
     for p in plans:
@@ -140,7 +161,7 @@ def run(plans, clues):
 
 
 def report(rep, corrected, conflicts, missing):
-    print(f'Auto-verified: {rep["auto"]}   Needs review: {rep["review"]}   Verified by a person (kept): {rep["verified"]}')
+    print(f'Auto-verified: {rep["auto"]}   Image-verified: {rep["image"]}   Needs review: {rep["review"]}   Verified by a person (kept): {rep["verified"]}')
     if corrected:
         print('Home type corrected:')
         for p, old, new, note in corrected:
@@ -182,7 +203,7 @@ def cmd_csv(a):
         rows = [head + OPT] + [r + ['', ''] for r in rows[1:]]
     plans = [{'community': r[0], 'builder': r[1], 'homeType': r[2], 'plan': r[4],
               'typeCheck': r[11].lower(), 'typeNote': r[12], '_r': r} for r in rows[1:]]
-    out = run(plans, read_clues(a.clues))
+    out = run(plans, read_clues(a.clues), group=lambda p: key(p['community'], p['builder']))
     for p in plans:
         p['_r'][2], p['_r'][11], p['_r'][12] = p['homeType'], p['typeCheck'], p['typeNote']
     report(*out)
@@ -202,7 +223,13 @@ def cmd_master(a):
         for p in c['plans']:
             plans.append({'community': c['community'], 'builder': c['builder'], 'homeType': p['homeType'],
                           'plan': p['plan'], 'typeCheck': p.get('typeCheck', ''), 'typeNote': p.get('typeNote', ''), '_p': p})
+    before = {id(p): p['typeNote'] for p in plans}
     out = run(plans, read_clues(a.clues))
+    for p in plans:
+        # keep the record of an earlier correction when the check still agrees
+        old = before[id(p)] or ''
+        if old.startswith('Corrected from') and p['typeCheck'] == 'auto' and not p['typeNote'].startswith('Corrected from'):
+            p['typeNote'] = old
     for p in plans:
         p['_p']['homeType'], p['_p']['typeCheck'], p['_p']['typeNote'] = p['homeType'], p['typeCheck'], p['typeNote']
     report(*out)
@@ -211,6 +238,32 @@ def cmd_master(a):
     m['updated'] = datetime.date.today().isoformat()
     write_master(m)
     print('Wrote master/comps.js')
+
+
+def cmd_verify(a):
+    m = load_master(); n = 0
+    want = {norm(x) for x in a.plan or []}
+    for c in m['communities']:
+        if c['status'] != 'active' or key(c['community'], c['builder']) != key(a.community, a.builder):
+            continue
+        for p in c['plans']:
+            if want and norm(p['plan']) not in want:
+                continue
+            old = p['homeType']
+            if a.type and a.type != old:
+                p['homeType'] = a.type
+                print(f'  {c["community"]} ({c["builder"]}) {p["plan"]}: corrected {old} -> {a.type}')
+            p['typeCheck'], p['typeNote'] = 'verified', a.note
+            n += 1; want.discard(norm(p['plan']))
+    if not n:
+        sys.exit('No matching active plans.')
+    if want:
+        sys.exit('Plans not found: ' + ', '.join(sorted(want)))
+    print(f'Marked {n} plans verified.')
+    if a.dry_run:
+        print('DRY RUN: nothing written.'); return
+    m['updated'] = datetime.date.today().isoformat()
+    write_master(m); print('Wrote master/comps.js')
 
 
 def main():
@@ -222,6 +275,9 @@ def main():
     s.set_defaults(f=cmd_csv)
     s = sp.add_parser('master'); s.add_argument('clues'); s.add_argument('--dry-run', action='store_true')
     s.set_defaults(f=cmd_master)
+    s = sp.add_parser('verify'); s.add_argument('--community', required=True); s.add_argument('--builder', required=True)
+    s.add_argument('--plan', action='append'); s.add_argument('--note', required=True); s.add_argument('--type', choices=TYPES)
+    s.add_argument('--dry-run', action='store_true'); s.set_defaults(f=cmd_verify)
     a = ap.parse_args(); a.f(a)
 
 

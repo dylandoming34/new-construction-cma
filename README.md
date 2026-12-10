@@ -52,9 +52,18 @@ Every plan's home type is checked against clues on the builder's own pages:
 wording (townhome, attached, end unit…), the builder's own home type data, plan
 width, whether the community sells only one home type, and, when those aren't
 enough, the elevation image. **Auto-verified** means two or more clues agree;
+**Image-verified** means the elevation image is the only clue, it clearly shows the
+type, and every plan in that community is the same type;
 **Needs review** means the clues disagree or there were fewer than two; **Verified**
 means someone confirmed the type on the builder's site. Expand a community to see
 the clues or the reason under each plan. The check is `.claude/comps/typecheck.py`.
+
+A community that sells both home types appears as one row per type, so the home type
+filter, the table's counts and ranges, the chart and the summary cards count only the
+plans of the selected type; the row notes "Also sells townhomes" (or single-family homes).
+
+The dated research CSVs in `data/` are a record of each sweep. They are never merged a
+second time: that would undo later home type checks and corrections.
 
 The master dataset starts with 27 single-family communities in Knightdale,
 Wendell, Garner, east Raleigh and Rolesville, researched December 9, 2026

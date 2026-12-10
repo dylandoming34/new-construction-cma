@@ -41,7 +41,7 @@ HEAD = ['Community', 'Builder', 'Home Type', 'Product Line', 'Plan Name', 'Base 
         'Square Footage', 'Address', 'Source', 'Latitude', 'Longitude']
 OPT = ['Type Check', 'Type Note']   # optional trailing columns
 TYPES = ['Single-family', 'Townhome']
-CHECKS = ['auto', 'review', 'verified']
+CHECKS = ['auto', 'image', 'review', 'verified']
 
 def norm(s):
     return re.sub(r'\s+', ' ', str(s or '').strip().lower())
@@ -124,7 +124,7 @@ def read_research(path, allow_empty=False):
         r.setdefault('Type Check', ''); r.setdefault('Type Note', '')
         r['Type Check'] = r['Type Check'].lower()
         if r['Type Check'] and r['Type Check'] not in CHECKS:
-            bad.append(f'row {i}: Type Check must be blank, auto, review or verified')
+            bad.append(f'row {i}: Type Check must be blank, auto, image, review or verified')
         if r['Type Check'] and not r['Type Note']:
             bad.append(f'row {i}: Type Note must say why when Type Check is set')
         if r['Type Note'] and not r['Type Check']:

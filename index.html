@@ -65,6 +65,7 @@ button.danger:hover{border-color:var(--alarm)}
 .tag.ver{background:var(--coolbg);color:var(--coolfg);border-color:transparent}
 .tag.auto{background:transparent;color:var(--ink2);border-color:var(--line);font-weight:500}
 .tag.sm{margin:0 0 0 8px;font-size:11px;padding:1px 7px}
+.also{display:block;font-size:12px;font-weight:400;color:var(--ink2);margin:1px 0 0 18px}
 .tnote{display:block;font-size:12px;color:var(--ink2);margin-top:2px;max-width:46ch}
 .ro{margin:6px 0 10px;font-size:13px;color:var(--ink2)}
 .status.err,.err{color:var(--alarm)}
@@ -392,6 +393,8 @@ function communities(){
     g.addr=commAddress(g.k);g.loc=g.m?{lat:g.m.lat,lon:g.m.lon,status:'ok',src:'master',label:"Sales center location from the builder's website"}:S.locs[g.k];g.ok=!!(g.loc&&g.loc.status==='ok');
     g.dist=g.ok&&siteOK()?hav(S.site.lat,S.site.lon,g.loc.lat,g.loc.lon):NaN;
     g.def=defaultIn(g);g.on=g.match&&(g.k in over?over[g.k]:g.def);
+    g.also=[...new Set((g.m?g.m.plans.map(p=>normHT(p.homeType)):ALL().filter(c=>!c._m&&norm(c.community)===norm(g.name)).map(c=>normHT(c.homeType))))].filter(t=>t!==g.ht);
+    g.label=g.name+(g.also.length&&htf==='all'?` (${g.ht==='Townhome'?'townhomes':'single-family'})`:'');
     const v=g.rows.filter(valid);g.valid=v;
     g.sfR=rng(v.map(r=>num(r.sqft)),sf);g.prR=rng(v.map(r=>num(r.price)),usd);g.mpsf=median(v.map(r=>num(r.price)/num(r.sqft)));
   }
@@ -483,7 +486,7 @@ function renderMap(){
   }
   for(const g of gs){if(!g.ok)continue;const p=[g.loc.lat,g.loc.lon];pts.push(p);
     markers[g.k]=L.marker(p,{icon:icon(g.on?'':'off',g.color),draggable:!g.m,title:g.name}).bindPopup(
-      `<b>${esc(g.name)}</b><br>${esc(g.builder||'Builder not entered')} · ${esc(g.ht)}<br>${isFinite(g.dist)?mi(g.dist)+' from subject':'Distance unknown'} · ${plural(g.rows.length,'plan')}${g.loc.src==='pin'?' · pin placed by hand':''}${g.m?'<br>Last checked '+esc(fmtDate(g.m.lastChecked)):''}
+      `<b>${esc(g.name)}</b><br>${esc(g.builder||'Builder not entered')} · ${esc(g.ht)}${g.also&&g.also.length?' (also sells '+g.also.map(t=>t==='Townhome'?'townhomes':'single-family homes').join(' and ')+')':''}<br>${isFinite(g.dist)?mi(g.dist)+' from subject':'Distance unknown'} · ${plural(g.rows.length,'plan')}${g.loc.src==='pin'?' · pin placed by hand':''}${g.m?'<br>Last checked '+esc(fmtDate(g.m.lastChecked)):''}
        <label class="inc"><input type="checkbox" data-inc="${esc(g.k)}" ${g.on?'checked':''}> Include in CMA</label>${g.m?'':'<span style="color:#666">Drag pin to adjust</span>'}`)
       .on('dragend',e=>{const q=e.target.getLatLng();setLoc(g.k,q.lat,q.lng)}).addTo(layer);
   }
@@ -520,11 +523,13 @@ function restoreFocus(f){if(!f)return;const el=T.querySelector(f.s);if(el){el.fo
 function summaryCells(g,dim){
   const st=locStatus(g),open=expanded.has(g.k);
   return `<td class="ck"><input type="checkbox" data-on="${esc(g.k)}" ${g.on?'checked':''} ${dim?'disabled':''} aria-label="Include ${esc(g.name)} in CMA"></td>
-  <td><button type="button" class="exp" aria-expanded="${open}"><span class="dot" style="background:${g.color}"></span>${esc(g.name)}${g.m?'':'<span class="tag own">Yours</span>'}${g.rows.some(r=>r.typeCheck==='review')?'<span class="tag rev sm">Needs review</span>':''}</button></td>
+  <td><button type="button" class="exp" aria-expanded="${open}"><span class="dot" style="background:${g.color}"></span>${esc(g.name)}${g.m?'':'<span class="tag own">Yours</span>'}${g.rows.some(r=>r.typeCheck==='review')?'<span class="tag rev sm">Needs review</span>':''}</button>${alsoNote(g)}</td>
   <td class="nw">${esc(g.builder||'—')}</td><td class="nw">${esc(g.ht)}</td>
   <td class="n ${st.bad?'err':''}">${esc(st.t)}</td><td class="n">${g.rows.length}</td><td class="n">${esc(g.sfR)}</td><td class="n">${esc(g.prR)}</td><td class="n">${psf(g.mpsf)}</td>
   <td class="chev" aria-hidden="true">${open?'▾':'▸'}</td>`;
 }
+/* a community that sells both home types shows one row per type; say the other side exists */
+const alsoNote=g=>g.also&&g.also.length?`<span class="also">Also sells ${g.also.map(t=>t==='Townhome'?'townhomes':'single-family homes').join(' and ')}</span>`:'';
 function planRow(r,i){
   const h=srcHref(r.source),pf=valid(r)?psf(num(r.price)/num(r.sqft)):'—';
   return `<tr><td><input data-i="${i}" data-f="line" value="${esc(r.line)}" aria-label="Product line" placeholder="e.g. 50'"></td>
@@ -540,7 +545,7 @@ function roPanel(g){
   const nrev=rows.filter(r=>r.typeCheck==='review').length;
   return `<p class="ro">${esc(c.address)} · ${mi(g.dist)} from subject · last checked ${esc(fmtDate(c.lastChecked))}. Builder's published base prices from the master dataset (read-only).${nrev?` <strong>${nrev===rows.length?'Every plan here needs':plural(nrev,'plan')+' here '+(nrev===1?'needs':'need')} a home type review:</strong> the builder's pages didn't give two agreeing clues. See the note under each plan.`:''}</p>
   <div class="scroll"><table class="plans"><thead><tr><th>Product line</th><th>Plan name</th><th class="n">Sq ft</th><th class="n">Base price</th><th class="n">$/sf</th><th>Source</th></tr></thead>
-  <tbody>${rows.map(r=>{const h=srcHref(r.source);return `<tr><td>${esc(r.line||'—')}</td><td>${esc(r.plan)}${r.typeCheck==='review'?`<span class="tag rev sm">Needs review</span><span class="tnote">${esc(r.typeNote)}</span>`:r.typeCheck==='verified'?`<span class="tag ver sm">Verified</span><span class="tnote">${esc(r.typeNote)}</span>`:r.typeCheck==='auto'?`<span class="tag auto sm">Auto-verified</span><span class="tnote">${esc(r.typeNote)}</span>`:''}</td><td class="n">${sf(num(r.sqft))}</td><td class="n">${usd(num(r.price))}</td><td class="n">${valid(r)?psf(num(r.price)/num(r.sqft)):'—'}</td><td>${h?`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${esc(new URL(h).hostname.replace(/^www\./,''))}</a>`:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+  <tbody>${rows.map(r=>{const h=srcHref(r.source);return `<tr><td>${esc(r.line||'—')}</td><td>${esc(r.plan)}${r.typeCheck==='review'?`<span class="tag rev sm">Needs review</span><span class="tnote">${esc(r.typeNote)}</span>`:r.typeCheck==='verified'?`<span class="tag ver sm">Verified</span><span class="tnote">${esc(r.typeNote)}</span>`:r.typeCheck==='auto'?`<span class="tag auto sm">Auto-verified</span><span class="tnote">${esc(r.typeNote)}</span>`:r.typeCheck==='image'?`<span class="tag auto sm">Image-verified</span><span class="tnote">${esc(r.typeNote)}</span>`:''}</td><td class="n">${sf(num(r.sqft))}</td><td class="n">${usd(num(r.price))}</td><td class="n">${valid(r)?psf(num(r.price)/num(r.sqft)):'—'}</td><td>${h?`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${esc(new URL(h).hostname.replace(/^www\./,''))}</a>`:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function panel(g){
   if(g.m)return roPanel(g);
@@ -676,7 +681,7 @@ function renderPrint(onG){
   const det=$('pdetail').checked;
   $('printTbl').innerHTML=!onG.length?'<p class="empty">No communities included.</p>':
   `<table><thead><tr><th>Community</th><th>Builder</th><th>Home type</th><th class="n">Distance</th><th class="n">Plans</th><th class="n">Sq ft</th><th class="n">Base price</th><th class="n">Median $/sf</th></tr></thead><tbody>${
-    onG.map(g=>`<tr class="pc"><td class="nw"><span class="dot" style="background:${g.color}"></span><b>${esc(g.name)}</b></td><td class="nw">${esc(g.builder)}</td><td>${esc(g.ht)}</td><td class="n">${mi(g.dist)}</td><td class="n">${g.rows.length}</td><td class="n">${esc(g.sfR)}</td><td class="n">${esc(g.prR)}</td><td class="n">${psf(g.mpsf)}</td></tr>${
+    onG.map(g=>`<tr class="pc"><td class="nw"><span class="dot" style="background:${g.color}"></span><b>${esc(g.label)}</b></td><td class="nw">${esc(g.builder)}</td><td>${esc(g.ht)}</td><td class="n">${mi(g.dist)}</td><td class="n">${g.rows.length}</td><td class="n">${esc(g.sfR)}</td><td class="n">${esc(g.prR)}</td><td class="n">${psf(g.mpsf)}</td></tr>${
       det?g.valid.slice().sort((a,b)=>String(a.line||'').localeCompare(String(b.line||''),undefined,{numeric:true})||num(a.sqft)-num(b.sqft)).map(r=>`<tr class="pp"><td colspan="5" style="padding-left:18px">${r.line?esc(r.line)+' · ':''}${esc(r.plan)}</td><td class="n">${sf(num(r.sqft))}</td><td class="n">${usd(num(r.price))}</td><td class="n">${psf(num(r.price)/num(r.sqft))}</td></tr>`).join(''):''}`).join('')}</tbody></table>`;
 }
 $('pdetail').addEventListener('change',renderOutputs);
@@ -697,7 +702,7 @@ function mark(shape,x,y,fill){
   return `<circle cx="${x}" cy="${y}" r="5.5" fill="${fill}" stroke="var(--bg)" stroke-width="2"/>`;
 }
 function renderLegend(gs,subs,Tr,anyMulti){
-  const items=gs.filter(g=>g.match&&g.valid.length).map(g=>`<button type="button" class="lg${g.on?'':' off'}" data-lk="${esc(g.k)}" aria-pressed="${g.on}" title="${g.on?'Click to exclude. Hover to highlight.':'Click to include'}"><i class="ln" style="color:${g.color}"></i><span class="t">${esc(g.name)}</span></button>`);
+  const items=gs.filter(g=>g.match&&g.valid.length).map(g=>`<button type="button" class="lg${g.on?'':' off'}" data-lk="${esc(g.k)}" aria-pressed="${g.on}" title="${g.on?'Click to exclude. Hover to highlight.':'Click to include'}"><i class="ln" style="color:${g.color}"></i><span class="t">${esc(g.label)}</span></button>`);
   if(subs.length)items.push(`<span style="color:var(--subj)"><i class="ln sd"></i><span style="color:var(--ink)"><b>${esc(S.subjInfo.community||'Subject')}</b>&nbsp;(subject)</span></span>`);
   if(Tr)items.push(`<span><i style="width:22px;height:0;border-top:2px dashed var(--trend)"></i>Overall comp trend</span>`);
   $('legend').innerHTML=items.join('');
@@ -759,7 +764,7 @@ function draw(pw,ph){
   const show=(r,s,cx,cy)=>{const pr=num(r.price),q=num(r.sqft);let ex='';if(Tr){const d=pr-Tr.at(q);ex=`<br>${d>=0?'+':''}${usd0(d)} vs. trend (${(d/Tr.at(q)*100).toFixed(1)}%)`}
     const g=s.k?gm.get(s.k):null,line=String(r.line||'').trim();
     tip.innerHTML=s.subj?`<b>${esc(S.subjInfo.community||'Subject')} · ${esc(r.plan)}</b><br>${line?esc(line)+' · ':''}Subject<br>${usd(pr)} · ${sf(q)} sf · ${psf(pr/q)}/sf${ex}`
-      :`<b>${esc(g.name)} · ${esc(r.plan)}</b><br>${esc(g.builder)}${line?' · '+esc(line):''} · ${esc(mi(g.dist))}<br>${usd(pr)} · ${sf(q)} sf · ${psf(pr/q)}/sf${ex}`;
+      :`<b>${esc(g.label)} · ${esc(r.plan)}</b><br>${esc(g.builder)}${line?' · '+esc(line):''} · ${esc(mi(g.dist))}<br>${usd(pr)} · ${sf(q)} sf · ${psf(pr/q)}/sf${ex}`;
     tip.style.opacity=1;const tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(W-tw,cx-tw/2))+'px';tip.style.top=(cy-tip.offsetHeight-14<0?cy+16:cy-tip.offsetHeight-14)+'px'};
   const hide=()=>{tip.style.opacity=0;setHL(null)};
   svg.querySelectorAll('.hit').forEach(el=>{const {r,s}=pts[+el.dataset.i];
@@ -783,7 +788,7 @@ function applyHL(){
   $('legend').querySelectorAll('.lg').forEach(b=>b.classList.toggle('cur',b.dataset.lk===cur));
   for(const [k,mk] of Object.entries(markers)){const el=mk.getElement&&mk.getElement();if(el)el.classList.toggle('hlpin',k===cur)}
   const pg=pin&&gs.find(g=>g.k===pin);$('hlchip').hidden=!pg;
-  if(pg)$('hltext').innerHTML=`Highlighting: <b>${esc(pg.name)}</b>${pg.on&&pg.match?'':' (not on the chart: it isn’t checked)'}`;
+  if(pg)$('hltext').innerHTML=`Highlighting: <b>${esc(pg.label)}</b>${pg.on&&pg.match?'':' (not on the chart: it isn’t checked)'}`;
 }
 $('hlclear').onclick=()=>setPin(null);
 $('legend').addEventListener('pointerover',e=>{const b=e.target.closest('[data-lk]');if(b)setHL(b.dataset.lk)});
