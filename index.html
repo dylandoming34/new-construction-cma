@@ -19,7 +19,7 @@ LAYOUT: title + filters, subject address, key figures, subject-vs-trend strip; m
 --bg:light-dark(#ffffff,#16191c);--panel:light-dark(#e6eaee,#22272c);--line:light-dark(#dde2e7,#343b42);--soft:light-dark(#f3f5f7,#1d2125);
 --ink:light-dark(#111416,#eef1f3);--ink2:light-dark(#5b646c,#9aa4ad);--grid:light-dark(#e3e7eb,#2b3137);
 --comp:light-dark(#257de0,#338ced);--subj:light-dark(#f47230,#e76624);--trend:light-dark(#aab3bb,#5f6973);
---k1:light-dark(#257de0,#338ced);--k2:light-dark(#00b894,#00a888);--k3:light-dark(#f2a600,#d28e05);--k4:light-dark(#ee7fac,#e24d8b);--k5:light-dark(#008a17,#0aac23);--k6:light-dark(#6a4ce2,#9887ef);--k7:light-dark(#ec4647,#eb6263);--k0:light-dark(#8a939b,#7d8790);
+--k1:light-dark(#257de0,#338ced);--k2:light-dark(#00b894,#00a888);--k3:light-dark(#f2a600,#d28e05);--k4:light-dark(#ee7fac,#e24d8b);--k5:light-dark(#008a17,#0aac23);--k6:light-dark(#6a4ce2,#9887ef);--k7:light-dark(#ec4647,#eb6263);--k8:light-dark(#008fa3,#1aa3ad);--k9:light-dark(#9a5b2e,#b8773f);--k10:light-dark(#a3329f,#c35bc0);--k11:light-dark(#7c8f00,#94a81c);--k12:light-dark(#a8303e,#cf5563);--k0:light-dark(#8a939b,#7d8790);
 --alarm:light-dark(#c8180e,#ff6b5e);--good:light-dark(#0f8a3c,#4cc47a);
 --warmbg:light-dark(#fdecdf,#3a2417);--warmfg:light-dark(#9a3d0a,#ffb184);--coolbg:light-dark(#e3eefb,#172838);--coolfg:light-dark(#1b5aa6,#8cc0ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -100,6 +100,22 @@ button.danger:hover{border-color:var(--alarm)}
 .lg:hover{border-color:var(--line)}
 .lg.off{opacity:.45}.lg.off .t{text-decoration:line-through}
 .fig{position:relative;height:clamp(320px,46vw,460px)}
+#chart .ser{transition:opacity .15s}
+#chart.hl .ser{opacity:.13}
+#chart.hl .ser.cur{opacity:1}
+#chart .ser.cur polyline.ln{stroke-width:3.5}
+#chart .ser.cur text{fill:var(--ink)}
+.lhit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+.hit{cursor:pointer}
+.lg.cur{border-color:var(--ink);color:var(--ink);font-weight:650}
+.legend.hl .lg:not(.cur){opacity:.5}
+.hlchip{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 10px;margin:0 0 6px}
+.hlchip[hidden]{display:none}
+.hlchip button{min-height:26px;min-width:26px;padding:0;border:0;background:transparent;font-size:16px;border-radius:99px;justify-content:center}
+.hlchip button:hover{background:var(--line)}
+.pin.hlpin span{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.cg.pinned .crow{background:var(--soft)}
+.cg.pinned .dot{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .12s;z-index:2}
 .empty{color:var(--ink2);font-size:15px;padding:12px 0}
@@ -150,7 +166,7 @@ td.chev{width:32px;color:var(--ink2);text-align:center;font-size:18px}
 section+section{border-top:1px solid var(--line)}
 .printonly{display:none}
 @media(max-width:700px){.cfields,.sfields{grid-template-columns:minmax(0,1fr)}#map{height:320px}.strip{overflow-x:auto}.strip table{min-width:640px}}
-@media (prefers-reduced-motion:reduce){.tip{transition:none}}
+@media (prefers-reduced-motion:reduce){.tip,#chart .ser{transition:none}}
 @page{size:letter portrait;margin:.4in}
 @media print{
   :root{color-scheme:light}
@@ -163,6 +179,7 @@ section+section{border-top:1px solid var(--line)}
   .fig{height:2.5in;width:7.7in}td{white-space:nowrap}.legend{gap:0 8px;font-size:9px;margin:0}.lg{font-size:9px;min-height:0;padding:0 4px}.legend>span{min-height:0}
   table{font-size:8.5px}th{font-size:8.5px;padding:2px 5px}td{padding:1.5px 5px}.strip td,.strip th{padding:1.5px 5px}
   section+section{border:0}
+  #chart.hl .ser{opacity:1!important}#chart .ser.cur polyline.ln{stroke-width:2}.legend.hl .lg{opacity:1!important}.lg.cur{border-color:transparent;font-weight:500}.hlchip{display:none!important}
   #printTbl tr.pp td{color:#333}#printTbl tr.pc td{border-top:1px solid #999}
   section,table{break-inside:auto}tr{break-inside:avoid}
 }
@@ -221,6 +238,7 @@ section+section{border-top:1px solid var(--line)}
   <h2>Base price vs. square footage</h2>
   <div class="legend" id="legend"></div>
   <p class="note noprint" id="lnote" style="margin:0 0 6px"></p>
+  <div class="hlchip noprint" id="hlchip" hidden><span id="hltext"></span><button type="button" id="hlclear" aria-label="Clear highlight">×</button></div>
   <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Chart of base price against square footage for included communities"></svg><div class="tip" id="tip"></div></div>
 </div></section>
 
@@ -358,7 +376,9 @@ function geocode(addr){
 const rowsOf=k=>S.comps.filter(c=>ckey(c)===k);
 const firstOf=(k,f)=>{const r=ALL().find(c=>ckey(c)===k&&String(c[f]??'').trim());return r?r[f]:''};
 const commAddress=k=>firstOf(k,'address');
-let CMAP={};const colorOf=k=>CMAP[k]||'var(--k0)'; /* the 7 nearest communities of the filtered home type get a color; the rest are gray */
+let CMAP={};const colorOf=k=>CMAP[k]||'var(--k0)';
+/* the 12 nearest communities of the filtered home type get a color, the rest gray. Order validated with the dataviz palette checker (adjacent CVD/normal-vision gates, light and dark). */
+const NCOL=12;
 function communities(){
   const m=new Map();
   for(const c of ALL()){const k=ckey(c);if(!m.has(k))m.set(k,{k,name:String(c.community||'').trim()||'(no community)',rows:[],m:c._m||null});m.get(k).rows.push(c)}
@@ -372,7 +392,7 @@ function communities(){
   }
   for(const [k,g] of m)if(g.m&&!(isFinite(g.dist)&&g.dist<=MAXR))m.delete(k); /* master: only within 5 mi of a located subject */
   const out=[...m.values()].sort((a,b)=>(isFinite(a.dist)?a.dist:1e9)-(isFinite(b.dist)?b.dist:1e9)||a.name.localeCompare(b.name));
-  CMAP={};out.filter(g=>g.match).slice(0,7).forEach((g,i)=>CMAP[g.k]=`var(--k${i+1})`);
+  CMAP={};out.filter(g=>g.match).slice(0,NCOL).forEach((g,i)=>CMAP[g.k]=`var(--k${i+1})`);
   for(const g of out)g.color=colorOf(g.k);
   return out;
 }
@@ -467,6 +487,7 @@ function renderMap(){
     else if(pts.length>1)map.fitBounds(L.latLngBounds(pts),{padding:[30,30],maxZoom:14});else map.setView(pts[0],13)}
   if(reopenK&&markers[reopenK])markers[reopenK].openPopup();
   reopenK=null;
+  if(typeof applyHL==='function'&&svg)applyHL();
 }
 $('map').addEventListener('change',e=>{const k=e.target.dataset.inc;if(k===undefined)return;reopenK=k;setOn(k,e.target.checked)});
 function setLoc(target,lat,lon){
@@ -481,7 +502,7 @@ function startPlace(target,name){
 }
 function stopPlace(){placing=null;$('map').classList.remove('placing');$('banner').style.display='none'}
 $('bannerCancel').onclick=stopPlace;
-addEventListener('keydown',e=>{if(e.key==='Escape'&&placing)stopPlace()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(placing)stopPlace();else if(pin)setPin(null)});
 $('siteSet').onclick=()=>startPlace('site','the subject site');
 
 /* ---------- community table ---------- */
@@ -533,7 +554,7 @@ function panel(g){
   <div class="bar"><button type="button" data-addplan="${k}">+ Add plan</button><span class="sp"></span><button type="button" class="danger" data-delcomm="${k}">Delete community</button></div>`;
 }
 function cbody(g,dim){
-  return `<tbody class="cg${dim?' dim':''}${g.on?'':' off'}" data-k="${esc(g.k)}" style="--gc:${g.color}"><tr class="crow">${summaryCells(g,dim)}</tr>${expanded.has(g.k)?`<tr class="cdet"><td colspan="${NC}">${panel(g)}</td></tr>`:''}</tbody>`;
+  return `<tbody class="cg${dim?' dim':''}${g.on?'':' off'}${pin===g.k?' pinned':''}" data-k="${esc(g.k)}" style="--gc:${g.color}"><tr class="crow">${summaryCells(g,dim)}</tr>${expanded.has(g.k)?`<tr class="cdet"><td colspan="${NC}">${panel(g)}</td></tr>`:''}</tbody>`;
 }
 function renderTable(){
   const fk=focusKey(),gs=communities(),m=gs.filter(g=>g.match),o=gs.filter(g=>!g.match);
@@ -562,7 +583,7 @@ T.addEventListener('click',e=>{
     else{const r=S.comps[+d.del];if(r&&confirm(`Delete plan ${r.plan||'(unnamed)'}?`)){S.comps.splice(+d.del,1);save();refreshAll()}}
     return}
   const row=t.closest('tr.crow');
-  if(row&&!t.closest('input,select,a')){const k=row.parentNode.dataset.k;expanded.has(k)?expanded.delete(k):expanded.add(k);renderTable()}
+  if(row&&!t.closest('input,select,a')){const k=row.parentNode.dataset.k;if(pin===k){expanded.delete(k);pin=null}else{expanded.add(k);pin=k}renderTable();applyHL()}
 });
 T.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.on!==undefined){setOn(t.dataset.on,t.checked);return}
@@ -670,11 +691,11 @@ function mark(shape,x,y,fill){
   return `<circle cx="${x}" cy="${y}" r="5.5" fill="${fill}" stroke="var(--bg)" stroke-width="2"/>`;
 }
 function renderLegend(gs,subs,Tr,anyMulti){
-  const items=gs.filter(g=>g.match&&g.valid.length).map(g=>`<button type="button" class="lg${g.on?'':' off'}" data-lk="${esc(g.k)}" aria-pressed="${g.on}" title="${g.on?'Click to exclude':'Click to include'}"><i class="ln" style="color:${g.color}"></i><span class="t">${esc(g.name)}</span></button>`);
+  const items=gs.filter(g=>g.match&&g.valid.length).map(g=>`<button type="button" class="lg${g.on?'':' off'}" data-lk="${esc(g.k)}" aria-pressed="${g.on}" title="${g.on?'Click to exclude. Hover to highlight.':'Click to include'}"><i class="ln" style="color:${g.color}"></i><span class="t">${esc(g.name)}</span></button>`);
   if(subs.length)items.push(`<span style="color:var(--subj)"><i class="ln sd"></i><span style="color:var(--ink)"><b>${esc(S.subjInfo.community||'Subject')}</b>&nbsp;(subject)</span></span>`);
   if(Tr)items.push(`<span><i style="width:22px;height:0;border-top:2px dashed var(--trend)"></i>Overall comp trend</span>`);
   $('legend').innerHTML=items.join('');
-  $('lnote').textContent=`Click a community to include or exclude it.${anyMulti?' Each product line has its own line — solid with circles, dashed with squares, dotted with triangles — labeled at its right end.':''}`;
+  $('lnote').innerHTML=`<b>Show only checked:</b> uncheck communities in the table, legend or map to remove them from the chart. Hover a community or click it in the table to highlight it.${anyMulti?' Each product line has its own line — solid with circles, dashed with squares, dotted with triangles — labeled at its right end.':''}`;
 }
 $('legend').addEventListener('click',e=>{const b=e.target.closest('[data-lk]');if(!b)return;const g=communities().find(x=>x.k===b.dataset.lk);if(g)setOn(g.k,!g.on)});
 const PRINT_W=1050,PRINT_H=341; /* same shape as the 7.7in x 2.5in print box, drawn larger so labels print near table size */
@@ -709,34 +730,60 @@ function draw(pw,ph){
   h+='</g>';
   if(Tr){h+=`<clipPath id="cp"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}"/></clipPath><line clip-path="url(#cp)" x1="${X(x0)}" y1="${Y(Tr.at(x0))}" x2="${X(x1)}" y2="${Y(Tr.at(x1))}" stroke="var(--trend)" stroke-width="1.5" stroke-dasharray="6 5"/>`;
     for(const s of subs){const x=X(num(s.sqft));h+=`<line x1="${x}" x2="${x}" y1="${Y(num(s.price))}" y2="${Y(Tr.at(num(s.sqft)))}" stroke="var(--subj)" stroke-width="1.5" stroke-dasharray="2 3" opacity=".7"/>`}}
-  let lbl='';
-  for(const s of series){
-    const dash=DASH[s.i%3];
-    if(s.rows.length>1)h+=`<polyline points="${s.rows.map(r=>X(num(r.sqft))+','+Y(num(r.price))).join(' ')}" fill="none" stroke="${s.color}" stroke-width="2" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`;
-    if(s.multi&&s.line&&!narrow){const r=s.rows[s.rows.length-1];lbl+=`<text x="${X(num(r.sqft))+9}" y="${Y(num(r.price))+4}" font-size="11" font-weight="600" fill="var(--ink2)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${esc(s.line)}</text>`}
-  }
+  let ser='',sub='',lbl='',hit='';
+  const P=r=>X(num(r.sqft))+','+Y(num(r.price));
+  series.forEach((s,si)=>{
+    const dash=DASH[s.i%3];let g='';
+    if(s.rows.length>1)g+=`<polyline class="ln" points="${s.rows.map(P).join(' ')}" fill="none" stroke="${s.color}" stroke-width="2" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`;
+    for(const r of s.rows)g+=mark(s.subj?'d':SHAPE[s.i%3],X(num(r.sqft)),Y(num(r.price)),s.color);
+    if(s.multi&&s.line&&!narrow){const r=s.rows[s.rows.length-1];g+=`<text x="${X(num(r.sqft))+9}" y="${Y(num(r.price))+4}" font-size="11" font-weight="600" fill="var(--ink2)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${esc(s.line)}</text>`}
+    if(s.subj)sub+=g;else{ser+=`<g class="ser" data-k="${esc(s.k)}">${g}</g>`;if(s.rows.length>1)hit+=`<polyline class="lhit" data-s="${si}" points="${s.rows.map(P).join(' ')}"/>`}
+  });
   pts.forEach(({r,s},i)=>{const x=X(num(r.sqft)),y=Y(num(r.price));
-    h+=mark(s.subj?'d':SHAPE[s.i%3],x,y,s.color);
     if(s.subj&&!narrow){const lw=String(r.plan).length*7+4,opts=[[12,-10,'start'],[12,20,'start'],[-12,-10,'end'],[-12,20,'end']];
       const cost=([dx,dy,a])=>{const lx=a==='start'?x+dx:x+dx-lw,ly=y+dy-12;let c=(lx<m.l||lx+lw>W-m.r||ly<0)?1e6:0;
         for(const q of pts){if(q.r===r)continue;const qx=X(num(q.r.sqft)),qy=Y(num(q.r.price));if(qx>lx-8&&qx<lx+lw+8&&qy>ly-8&&qy<ly+22)c+=100}
         if(Tr){for(let t=0;t<=1;t+=.05){const tx=lx+t*lw,ty=Y(Tr.at(x0+(tx-m.l)/(W-m.l-m.r)*(x1-x0)));if(ty>ly&&ty<ly+14){c+=10;break}}}return c};
       const [dx,dy,a]=opts.reduce((b,o)=>cost(o)<cost(b)?o:b);
       lbl+=`<text x="${x+dx}" y="${y+dy}" text-anchor="${a}" font-size="12" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${esc(r.plan)}</text>`}
-    h+=`<circle class="hit" data-i="${i}" cx="${x}" cy="${y}" r="14" fill="transparent"/>`;});
-  svg.innerHTML=h+lbl;
+    hit+=`<circle class="hit" data-i="${i}" cx="${x}" cy="${y}" r="14" fill="transparent"/>`;});
+  /* layers: community series (fade on highlight), subject, labels, then invisible hover targets */
+  svg.innerHTML=h+`<g id="sers">${ser}</g>`+sub+lbl+`<g id="hits">${hit}</g>`;
   const gm=new Map(gs.map(g=>[g.k,g]));
-  svg.querySelectorAll('.hit').forEach(el=>{
-    const {r,s}=pts[+el.dataset.i];
-    const show=()=>{const pr=num(r.price),q=num(r.sqft);let ex='';if(Tr){const d=pr-Tr.at(q);ex=`<br>${d>=0?'+':''}${usd0(d)} vs. trend (${(d/Tr.at(q)*100).toFixed(1)}%)`}
-      const g=s.k?gm.get(s.k):null,line=String(r.line||'').trim();
-      tip.innerHTML=s.subj?`<b>${esc(S.subjInfo.community||'Subject')} · ${esc(r.plan)}</b><br>${line?esc(line)+' · ':''}Subject<br>${usd(pr)} · ${sf(q)} sf · ${psf(pr/q)}/sf${ex}`
-        :`<b>${esc(g.name)} · ${esc(r.plan)}</b><br>${esc(g.builder)}${line?' · '+esc(line):''} · ${esc(mi(g.dist))}<br>${usd(pr)} · ${sf(q)} sf · ${psf(pr/q)}/sf${ex}`;
-      const cx=+el.getAttribute('cx'),cy=+el.getAttribute('cy');tip.style.opacity=1;
-      const tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(W-tw,cx-tw/2))+'px';tip.style.top=(cy-tip.offsetHeight-14<0?cy+16:cy-tip.offsetHeight-14)+'px'};
-    el.addEventListener('pointerenter',show);el.addEventListener('pointerleave',()=>tip.style.opacity=0);
-  });
+  const show=(r,s,cx,cy)=>{const pr=num(r.price),q=num(r.sqft);let ex='';if(Tr){const d=pr-Tr.at(q);ex=`<br>${d>=0?'+':''}${usd0(d)} vs. trend (${(d/Tr.at(q)*100).toFixed(1)}%)`}
+    const g=s.k?gm.get(s.k):null,line=String(r.line||'').trim();
+    tip.innerHTML=s.subj?`<b>${esc(S.subjInfo.community||'Subject')} · ${esc(r.plan)}</b><br>${line?esc(line)+' · ':''}Subject<br>${usd(pr)} · ${sf(q)} sf · ${psf(pr/q)}/sf${ex}`
+      :`<b>${esc(g.name)} · ${esc(r.plan)}</b><br>${esc(g.builder)}${line?' · '+esc(line):''} · ${esc(mi(g.dist))}<br>${usd(pr)} · ${sf(q)} sf · ${psf(pr/q)}/sf${ex}`;
+    tip.style.opacity=1;const tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(W-tw,cx-tw/2))+'px';tip.style.top=(cy-tip.offsetHeight-14<0?cy+16:cy-tip.offsetHeight-14)+'px'};
+  const hide=()=>{tip.style.opacity=0;setHL(null)};
+  svg.querySelectorAll('.hit').forEach(el=>{const {r,s}=pts[+el.dataset.i];
+    el.addEventListener('pointerenter',()=>{setHL(s.subj?null:s.k);show(r,s,+el.getAttribute('cx'),+el.getAttribute('cy'))});el.addEventListener('pointerleave',hide)});
+  svg.querySelectorAll('.lhit').forEach(el=>{const s=series[+el.dataset.s];
+    const near=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)*W/b.width;return s.rows.reduce((a,r)=>Math.abs(X(num(r.sqft))-px)<Math.abs(X(num(a.sqft))-px)?r:a)};
+    const mv=e=>{const r=near(e);setHL(s.k);show(r,s,X(num(r.sqft)),Y(num(r.price)))};
+    el.addEventListener('pointerenter',mv);el.addEventListener('pointermove',mv);el.addEventListener('pointerleave',hide)});
+  applyHL();
 }
+/* ---------- highlight: hover previews a community, a table click pins one ---------- */
+let hl=null,pin=null;
+function setHL(k){if(hl===k)return;hl=k;applyHL()}
+function setPin(k){pin=k;applyHL();T.querySelectorAll('tbody.cg').forEach(t=>t.classList.toggle('pinned',t.dataset.k===pin))}
+function applyHL(){
+  const gs=communities();if(pin&&!gs.some(g=>g.k===pin))pin=null;
+  const cur=hl??pin,inChart=!!cur&&!!svg.querySelector(`.ser[data-k="${sel(cur)}"]`);
+  svg.classList.toggle('hl',inChart);
+  svg.querySelectorAll('.ser').forEach(g=>{const on=g.dataset.k===cur;g.classList.toggle('cur',on);if(on)g.parentNode.appendChild(g)}); /* raise it */
+  $('legend').classList.toggle('hl',inChart);
+  $('legend').querySelectorAll('.lg').forEach(b=>b.classList.toggle('cur',b.dataset.lk===cur));
+  for(const [k,mk] of Object.entries(markers)){const el=mk.getElement&&mk.getElement();if(el)el.classList.toggle('hlpin',k===cur)}
+  const pg=pin&&gs.find(g=>g.k===pin);$('hlchip').hidden=!pg;
+  if(pg)$('hltext').innerHTML=`Highlighting: <b>${esc(pg.name)}</b>${pg.on&&pg.match?'':' (not on the chart: it isn’t checked)'}`;
+}
+$('hlclear').onclick=()=>setPin(null);
+$('legend').addEventListener('pointerover',e=>{const b=e.target.closest('[data-lk]');if(b)setHL(b.dataset.lk)});
+$('legend').addEventListener('pointerleave',()=>setHL(null));
+$('legend').addEventListener('focusin',e=>{const b=e.target.closest('[data-lk]');if(b)setHL(b.dataset.lk)});
+$('legend').addEventListener('focusout',()=>setHL(null));
 const ro=new ResizeObserver(()=>draw());ro.observe(fig);
 
 /* ---------- subject product ---------- */
