@@ -44,12 +44,12 @@ Clues CSV header (one row per clue):
   Points To is Single-family or Townhome. Detail quotes the page; Source is its URL.
 
   One more kind of clue is added by this script, never written in the clues CSV:
-    library    the builder plan library: a plan a person marked "verified" in the master,
-               from the same builder (Pulte and Pulte Homes are one builder), with the same
+    library    the builder plan library: a plan marked "verified" (by a person) or "auto"
+               (Auto-verified) in the master as stored before this run, from the same builder (Pulte and Pulte Homes are one builder), with the same
                plan name, the same product line (series) and square footage within 50 sf.
                A plan of the same name in a different product line is not a match: builders
                such as Pulte sell one plan name in both townhome and single-family series.
-               It counts as one clue toward the verified plan's home type; a match that
+               It counts as one clue toward the matched plan's home type; a match that
                disagrees with the plan's other clues sends it to review.
 
 Rules:
@@ -76,6 +76,7 @@ from merge import load_master, write_master, norm, key, TYPES, HEAD, OPT  # noqa
 CLUES = ['wording', 'data', 'width', 'community', 'image']   # kinds a clues CSV may record
 ORDER = ['library'] + CLUES
 LIB_SF = 50   # square footage tolerance for a plan library match
+LIB_MARKS = {'verified': 'verified', 'auto': 'auto-verified'}   # marks that seed the library
 CLUE_HEAD = ['Community', 'Builder', 'Plan Name', 'Clue', 'Points To', 'Detail', 'Source']
 LABEL = {'wording': 'page wording', 'data': 'structured data', 'width': 'plan width',
          'community': 'one-type community', 'image': 'elevation image',
@@ -132,8 +133,10 @@ def decide(plan_type, clues):
 
 
 def library(extra=()):
-    """The builder plan library: every plan a person marked verified, in the master's active
-    communities plus any given plans. Key: (builder family, plan name, product line)."""
+    """The builder plan library: every plan marked verified or auto (Auto-verified) in the master's
+    active communities as stored, plus any given plans already so marked. Built before a run
+    changes any mark, so a run never feeds on its own results.
+    Key: (builder family, plan name, product line)."""
     lib = collections.defaultdict(list)
     seen = set()
     rows = []
@@ -144,13 +147,13 @@ def library(extra=()):
             rows.append({'community': c['community'], 'builder': c['builder'], 'plan': p['plan'], 'line': p.get('line', ''),
                          'sqft': p['sqft'], 'homeType': p['homeType'], 'typeCheck': p.get('typeCheck', '')})
     for p in list(rows) + list(extra):
-        if p.get('typeCheck') != 'verified':
+        if p.get('typeCheck') not in LIB_MARKS:
             continue
         k = (key(p['community'], p['builder']), norm(p['plan']))
         if k in seen:
             continue
         seen.add(k)
-        lib[(builder_family(p['builder']), norm(p['plan']), norm(p.get('line', '')))].append(p)
+        lib[(builder_family(p['builder']), norm(p['plan']), norm(p.get('line', '')))].append(dict(p))
     return lib
 
 
@@ -169,7 +172,7 @@ def lib_matches(p, lib):
 
 def lib_clues(p, lib):
     return [{'Clue': 'library', 'Points To': v['homeType'],
-             'Detail': (f'matches the verified {v["plan"]} at {v["community"]} ({v["builder"]}'
+             'Detail': (f'matches the {LIB_MARKS[v["typeCheck"]]} {v["plan"]} at {v["community"]} ({v["builder"]}'
                         + (f', {v["line"]}' if v.get('line') else '') + f', {int(v["sqft"]):,} sf), a {v["homeType"].lower()}'),
              'Source': ''} for v in lib_matches(p, lib)]
 
