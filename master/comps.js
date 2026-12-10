@@ -7,6 +7,7 @@ window.NC_MASTER = {
   {"town": "Garner", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "Knightdale", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "North Durham (27704)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
+  {"town": "North Durham (Treyburn) (27712)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "North Raleigh (27614)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09", "noneFound": true},
   {"town": "Northeast Raleigh (27616)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Northwest Raleigh (Brier Creek) (27617)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
@@ -143,6 +144,13 @@ window.NC_MASTER = {
     {"homeType": "Townhome", "line": "", "plan": "Altamont", "price": 293990, "sqft": 1381, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/the-townes-at-carver-station/floor-plans/1381"},
     {"homeType": "Townhome", "line": "", "plan": "Pearson II", "price": 295990, "sqft": 1418, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/the-townes-at-carver-station/floor-plans/1419"},
     {"homeType": "Townhome", "line": "", "plan": "Mitchell", "price": 302990, "sqft": 1554, "source": "https://www.drhorton.com/north-carolina/raleigh-durham/durham/the-townes-at-carver-station/floor-plans/1554"}
+  ]},
+  {"id": "the-view--mckee-homes", "community": "The View", "builder": "McKee Homes", "town": "Durham", "address": "1008 Prominence Drive, Durham, NC 27712", "lat": 36.102898, "lon": -78.939154, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "", "plan": "Winston", "price": 549990, "sqft": 2225, "source": "https://www.mckeehomesnc.com/new-homes/nc/durham/the-view/winston/146871/"},
+    {"homeType": "Single-family", "line": "", "plan": "Biltmore", "price": 565990, "sqft": 2405, "source": "https://www.mckeehomesnc.com/new-homes/nc/durham/the-view/biltmore/239667/"},
+    {"homeType": "Single-family", "line": "", "plan": "Watauga", "price": 591990, "sqft": 2756, "source": "https://www.mckeehomesnc.com/new-homes/nc/durham/the-view/watauga/171548/"},
+    {"homeType": "Single-family", "line": "", "plan": "Brooks", "price": 600990, "sqft": 2929, "source": "https://www.mckeehomesnc.com/new-homes/nc/durham/the-view/brooks/146873/"},
+    {"homeType": "Single-family", "line": "", "plan": "Clark", "price": 646990, "sqft": 3346, "source": "https://www.mckeehomesnc.com/new-homes/nc/durham/the-view/clark/146874/"}
   ]},
   {"id": "triple-crown--lennar", "community": "Triple Crown", "builder": "Lennar", "town": "Durham", "address": "2001 English Saddle Lane, Durham, NC 27703", "lat": 35.97719, "lon": -78.77592, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Single-family", "line": "Hanover", "plan": "Chadwick", "price": 392990, "sqft": 1924, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/durham/triple-crown/hanover-collection"},
