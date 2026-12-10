@@ -4,6 +4,7 @@ window.NC_MASTER = {
  "coverage": [
   {"town": "Garner", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "Knightdale", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
+  {"town": "Northeast Raleigh (27616)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Raleigh", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "Rolesville", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "Southeast Raleigh (27610)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
@@ -160,8 +161,22 @@ window.NC_MASTER = {
     {"homeType": "Single-family", "line": "Summit", "plan": "Landrum III", "price": 452990, "sqft": 2619, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/raleigh/everlee-summit/landrum-iii"},
     {"homeType": "Single-family", "line": "Summit", "plan": "Tryon III", "price": 481990, "sqft": 3037, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/raleigh/everlee-summit/tryon-iii"}
   ]},
+  {"id": "everlee-townhomes--lennar", "community": "Everlee Townhomes", "builder": "Lennar", "town": "Raleigh", "address": "2911 Hickory Field Drive, Raleigh, NC 27616", "lat": 35.866114, "lon": -78.5029, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Townhome", "line": "", "plan": "Carson II", "price": 277045, "sqft": 1805, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/raleigh/everlee-townhomes/carson-ii"},
+    {"homeType": "Townhome", "line": "", "plan": "Grant", "price": 315990, "sqft": 1951, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/raleigh/everlee-townhomes/grant"}
+  ]},
   {"id": "montage-west-townes--lennar", "community": "Montage West Townes", "builder": "Lennar", "town": "Raleigh", "address": "352 Diversity Way, Raleigh, NC 27610", "lat": 35.773944, "lon": -78.586536, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Townhome", "line": "", "plan": "Miles", "price": 353990, "sqft": 1984, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/raleigh/montage-west-townes/miles"}
+  ]},
+  {"id": "tucker-place--kb-home", "community": "Tucker Place", "builder": "KB Home", "town": "Raleigh", "address": "2741 Princess Tree Drive, Raleigh, NC 27616", "lat": 35.89844, "lon": -78.514407, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "", "plan": "Plan 1342", "price": 343990, "sqft": 1342, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/tucker-place/plan-1342"},
+    {"homeType": "Single-family", "line": "", "plan": "Plan 1501", "price": 356990, "sqft": 1501, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/tucker-place/plan-1501-modeled"},
+    {"homeType": "Single-family", "line": "", "plan": "Plan 1558", "price": 359990, "sqft": 1558, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/tucker-place/plan-1558"},
+    {"homeType": "Single-family", "line": "", "plan": "Plan 1638", "price": 371990, "sqft": 1638, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/tucker-place/plan-1638"},
+    {"homeType": "Single-family", "line": "", "plan": "Plan 1808", "price": 383990, "sqft": 1808, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/tucker-place/plan-1808"},
+    {"homeType": "Single-family", "line": "", "plan": "Plan 2277", "price": 403990, "sqft": 2277, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/tucker-place/plan-2277-modeled"},
+    {"homeType": "Single-family", "line": "", "plan": "Plan 2328", "price": 407990, "sqft": 2328, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/tucker-place/plan-2328"},
+    {"homeType": "Single-family", "line": "", "plan": "Plan 2764", "price": 438990, "sqft": 2764, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/tucker-place/plan-2764-modeled"}
   ]},
   {"id": "rolesville-crossing--lennar", "community": "Rolesville Crossing", "builder": "Lennar", "town": "Rolesville", "address": "437 Green River Way, Rolesville, NC 27587", "lat": 35.884987, "lon": -78.447704, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Single-family", "line": "Highland", "plan": "Clifton", "price": 448990, "sqft": 2391, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/rolesville/rolesville-crossing/highland-collection/clifton"},
