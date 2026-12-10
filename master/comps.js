@@ -7,6 +7,7 @@ window.NC_MASTER = {
   {"town": "Northeast Raleigh (27616)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Raleigh", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
   {"town": "Rolesville", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"},
+  {"town": "South Raleigh (27603)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Southeast Raleigh (27610)", "full": true, "homeTypes": ["Single-family", "Townhome"], "date": "2026-12-09"},
   {"town": "Wendell", "full": false, "homeTypes": ["Single-family"], "date": "2026-12-09"}
  ],
@@ -165,8 +166,21 @@ window.NC_MASTER = {
     {"homeType": "Townhome", "line": "", "plan": "Carson II", "price": 277045, "sqft": 1805, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/raleigh/everlee-townhomes/carson-ii"},
     {"homeType": "Townhome", "line": "", "plan": "Grant", "price": 315990, "sqft": 1951, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/raleigh/everlee-townhomes/grant"}
   ]},
+  {"id": "exchange-at-401--pulte", "community": "Exchange at 401", "builder": "Pulte", "town": "Raleigh", "address": "120 Malcolms Meadow Street, Raleigh, NC 27603", "lat": 35.675733, "lon": -78.687789, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Single-family", "line": "Reserve", "plan": "Hampton", "price": 482990, "sqft": 2614, "source": "https://www.pulte.com/homes/north-carolina/raleigh/raleigh/exchange-at-401-210983/hampton-696123"},
+    {"homeType": "Single-family", "line": "Reserve", "plan": "Mitchell", "price": 507990, "sqft": 3020, "source": "https://www.pulte.com/homes/north-carolina/raleigh/raleigh/exchange-at-401-210983/mitchell-696124"},
+    {"homeType": "Townhome", "line": "Townes", "plan": "Scarlett", "price": 342990, "sqft": 1938, "source": "https://www.pulte.com/homes/north-carolina/raleigh/raleigh/exchange-at-401-210983/scarlett-696118"},
+    {"homeType": "Townhome", "line": "Townes", "plan": "Sedona", "price": 347990, "sqft": 1955, "source": "https://www.pulte.com/homes/north-carolina/raleigh/raleigh/exchange-at-401-210983/sedona-696119"}
+  ]},
   {"id": "montage-west-townes--lennar", "community": "Montage West Townes", "builder": "Lennar", "town": "Raleigh", "address": "352 Diversity Way, Raleigh, NC 27610", "lat": 35.773944, "lon": -78.586536, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Townhome", "line": "", "plan": "Miles", "price": 353990, "sqft": 1984, "source": "https://www.lennar.com/new-homes/north-carolina/raleigh/raleigh/montage-west-townes/miles"}
+  ]},
+  {"id": "rollman-farms-main-level-living-townhomes--ryan-homes", "community": "Rollman Farms Main Level Living Townhomes", "builder": "Ryan Homes", "town": "Raleigh", "address": "1416 Rollman Farm Road, Raleigh, NC 27603", "lat": 35.694888, "lon": -78.653147, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Townhome", "line": "", "plan": "Nassau Cove", "price": 299990, "sqft": 1628, "source": "https://www.ryanhomes.com/new-homes/communities/10222120152752/north-carolina/raleigh/rollmanfarmsvillas"}
+  ]},
+  {"id": "rollman-farms-townhomes--ryan-homes", "community": "Rollman Farms Townhomes", "builder": "Ryan Homes", "town": "Raleigh", "address": "113 Sunny Acres Rd, Raleigh, NC 27603", "lat": 35.694845, "lon": -78.653147, "status": "active", "lastChecked": "2026-12-09", "plans": [
+    {"homeType": "Townhome", "line": "", "plan": "Juniper", "price": 269990, "sqft": 1564, "source": "https://www.ryanhomes.com/new-homes/communities/10222120152751/north-carolina/raleigh/rollmanfarmstownhomes"},
+    {"homeType": "Townhome", "line": "", "plan": "Juniper End Unit", "price": 285985, "sqft": 1564, "source": "https://www.ryanhomes.com/new-homes/communities/10222120152751/north-carolina/raleigh/rollmanfarmstownhomes"}
   ]},
   {"id": "tucker-place--kb-home", "community": "Tucker Place", "builder": "KB Home", "town": "Raleigh", "address": "2741 Princess Tree Drive, Raleigh, NC 27616", "lat": 35.89844, "lon": -78.514407, "status": "active", "lastChecked": "2026-12-09", "plans": [
     {"homeType": "Single-family", "line": "", "plan": "Plan 1342", "price": 343990, "sqft": 1342, "source": "https://www.kbhome.com/new-homes-raleigh-durham-chapel-hill/tucker-place/plan-1342"},
